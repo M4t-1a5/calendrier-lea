@@ -34,3 +34,21 @@ Chaque `git push` sur `main` met à jour le site GitHub Pages en une minute envi
 
 - Les cases ouvertes en mode `#preview` ne sont jamais mémorisées.
 - Ajoute `#reset` à la fin de l'adresse pour refermer toutes les cases sur cet appareil.
+
+## Case « vitre embuée + show » (exemple : jour 2)
+
+```js
+2: {
+  type: 'buee',
+  photo: 'photos/jour2-surprise.jpg',      // photo cachée sous la buée
+  ecritDansLaBuee: 'Léa ♥',                 // texte tracé au doigt dans la buée
+  consigne: "Essuie la vitre du bout du doigt 👆",
+  apres: { titre: 'Oups… 😳', message: '…', bouton: 'Mets le son 🔊 et appuie ici' },
+  fete: {                                    // facultatif : le show musical
+    photo: 'photos/jour2-lea.jpg', musique: 'musique/jour2.mp3',
+    bpm: 113.35, premierTemps: 0.082,        // tempo et position du 1er temps (pour la synchro)
+    affiche: 'LÉA', sousTitre: 'World Tour 2026',
+    mots: ['Gimme more', 'Queen 👑']          // mots qui surgissent tous les 4 temps
+  }
+}
+```

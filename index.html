@@ -279,7 +279,7 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MOBILE = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
 const PREVIEW = location.hash === '#preview';
 const YEAR = CALENDRIER.annee;
-const STORE = 'lea-avent-' + YEAR + '-v2';
+const STORE = 'lea-avent-' + YEAR + '-v3';
 if (location.hash === '#reset'){ try { Object.keys(localStorage).filter(k => k.startsWith('lea-avent-')).forEach(k => localStorage.removeItem(k)); } catch(e) {} history.replaceState(null, '', location.pathname + location.search); }
 const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
@@ -1070,7 +1070,11 @@ function loadPhotoInto(c){
     c.heart.scale.multiplyScalar(.35); c.heart.position.set(pw * .32, -ph * .32, .14);
   }, undefined, () => {});
 }
-Object.values(CASES).forEach(c => { if (opened.has(c.day) && isUnlocked(c.day)) setOpenState(c, true); });
+function closeDoor(c){
+  if (!c || !c.open) return; c.open = false;
+  c.leaves.forEach(l => gsap.to(l.hinge.rotation, { y: 0, duration: 1.2, ease: 'power2.inOut' }));
+  gsap.to([c.recessMat, c.backMat], { emissiveIntensity: .55, duration: 1.2, onComplete: () => { if (!c.open) c.inner.visible = false; } });
+}
 
 function tryOpen(day){
   if (busy) return;
@@ -1156,6 +1160,7 @@ function nextText(day){
 function closeGift(){
   if (gift.hidden) return;
   gift.classList.remove('on'); heartsRun = false;
+  const shut = CASES[activeDay]; setTimeout(() => { closeDoor(shut); audio.twinkle(); }, REDUCED ? 300 : 1500);
   setTimeout(() => { gift.hidden = true; }, 700);
   const home = homePos(new THREE.Vector3());
   gsap.timeline({ onComplete: () => { busy = false; ctrl.enabled = true; hud.classList.remove('dim'); } })

@@ -23,7 +23,8 @@ cases: {
 
 - En local : ouvre le dossier dans VS Code, installe l'extension **Live Server**, clic droit sur `index.html` → *Open with Live Server*.
   (Ouvrir le fichier en double-clic ne marche pas : les modules et photos exigent un petit serveur.)
-- Ajoute `#preview` à la fin de l'adresse pour pouvoir ouvrir toutes les cases sans attendre la date.
+- Partout sauf sur le site github.io (Live Server, page Claude privée), le site est en **mode test** : une barre rose permet de tout débloquer, de simuler une date et de refermer toutes les cases.
+- Sur le site github.io (la vraie page de Léa), aucune case ne s'ouvre avant sa date, sans exception.
 - Chaque case s'ouvre à minuit le jour J (heure de l'appareil). Les cases ouvertes sont mémorisées dans le navigateur.
 
 ## Mettre en ligne
@@ -32,7 +33,7 @@ Chaque `git push` sur `main` met à jour le site GitHub Pages en une minute envi
 
 ## Refermer les cases après un test
 
-- Les cases ouvertes en mode `#preview` ne sont jamais mémorisées.
+- Le mode test a sa propre mémoire, séparée de celle de la vraie page.
 - Ajoute `#reset` à la fin de l'adresse pour refermer toutes les cases sur cet appareil.
 
 ## Case « vitre embuée + show » (exemple : jour 2)

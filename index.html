@@ -229,6 +229,15 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
 .eq i{width:4px;height:30%;border-radius:2px;background:linear-gradient(#ff7ac8,#8a5bff);}
 .party-stop{border:none;border-radius:999px;background:#fff;color:#2a0f2a;font-weight:700;font-size:13px;padding:10px 16px;}
 
+
+/* ---------- Barre de test (jamais sur la vraie page) ---------- */
+.testbar{position:fixed;z-index:40;left:50%;top:calc(env(safe-area-inset-top, 0px) + 12px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
+  max-width:calc(100vw - 32px);background:rgba(40,8,30,.82);border:1px dashed #ff7ac8;border-radius:16px;padding:7px 10px;font-size:12px;color:#ffe3f1;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+.testbar b{letter-spacing:.14em;text-transform:uppercase;font-size:10px;color:#ff9fd3;}
+.testbar select,.testbar button{font:inherit;font-size:12px;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:5px 8px;}
+.testbar label{display:flex;align-items:center;gap:5px;cursor:pointer;}
+@media (max-width:640px){.testbar{top:auto;bottom:calc(env(safe-area-inset-bottom, 0px) + 74px);}}
+
 @media (max-width:640px){
   .card{grid-template-columns:1fr;gap:26px;}
   .polaroid{max-width:300px;margin:0 auto;}
@@ -280,6 +289,13 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
   <div class="legend"><span><i style="background:#f2c76e"></i>aujourd'hui</span><span><i style="background:#b5283a"></i>déjà ouverte</span><span><i style="background:rgba(214,226,255,.3)"></i>pas encore</span></div>
 </div>
 
+<div class="testbar" id="testbar" hidden>
+  <b>Mode test</b>
+  <label for="tbDay">Date simulée
+    <select id="tbDay"><option value="">vraie date</option></select></label>
+  <label for="tbAll"><input type="checkbox" id="tbAll" checked> tout débloquer</label>
+  <button type="button" id="tbReset">Refermer toutes les cases</button>
+</div>
 <div class="tip" id="tip"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="flash" id="flash"></div>
@@ -395,28 +411,32 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 const $ = (id) => document.getElementById(id);
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MOBILE = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
-const PREVIEW = location.hash === '#preview';
+/* Vraie page de Léa = le site github.io : dates strictes, aucun contournement.
+   Partout ailleurs (page Claude privée, Live Server…) = mode test. */
+const TEST = !/github\.io$/i.test(location.hostname);
+const T = { simDay: null, all: true };
 const YEAR = CALENDRIER.annee;
-const STORE = 'lea-avent-' + YEAR + '-v3';
+const STORE = 'lea-avent-' + YEAR + '-v3' + (TEST ? '-test' : '');
 if (location.hash === '#reset'){ try { Object.keys(localStorage).filter(k => k.startsWith('lea-avent-')).forEach(k => localStorage.removeItem(k)); } catch(e) {} history.replaceState(null, '', location.pathname + location.search); }
 const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 
 /* ---------------- Dates ---------------- */
 function currentDay(){
+  if (TEST && T.simDay != null) return T.simDay;
   const now = new Date();
   if (now.getFullYear() < YEAR || (now.getFullYear() === YEAR && now.getMonth() < 11)) return 0;
   if (now.getFullYear() > YEAR) return 25;
   return Math.min(25, now.getDate());
 }
-const isUnlocked = (d) => PREVIEW || d <= currentDay();
+const isUnlocked = (d) => (TEST && T.all) || d <= currentDay();
 function dateLabel(d){
   const dt = new Date(YEAR, 11, d);
   return `${JOURS[dt.getDay()]} ${d === 1 ? '1er' : d} décembre`;
 }
 let opened = new Set();
 try { opened = new Set(JSON.parse(localStorage.getItem(STORE) || '[]')); } catch(e) {}
-function saveOpened(){ if (PREVIEW) return; try { localStorage.setItem(STORE, JSON.stringify([...opened])); } catch(e) {} }
+function saveOpened(){ try { localStorage.setItem(STORE, JSON.stringify([...opened])); } catch(e) {} }
 
 /* ---------------- Renderer & scène ---------------- */
 const canvas = $('scene');
@@ -1161,7 +1181,7 @@ function buildGrid(){
     if (!isUnlocked(i)) { b.classList.add('locked'); b.setAttribute('aria-label', `Case ${i}, s’ouvre le ${i} décembre`); }
     else b.setAttribute('aria-label', `Ouvrir la case ${i}`);
     if (opened.has(i)) b.classList.add('open');
-    if (i === d && !PREVIEW) b.classList.add('today');
+    if (i === d) b.classList.add('today');
     b.onclick = () => { toggleDrawer(false); tryOpen(i); };
     grid.appendChild(b);
   }
@@ -1175,6 +1195,17 @@ $('musicBtn').onclick = () => {
   audio.on = !audio.on; $('musicBtn').setAttribute('aria-pressed', audio.on); $('musicBtn').setAttribute('aria-label', audio.on ? 'Couper la musique' : 'Remettre la musique');
   if (audio.on) audio.play(); audio.mute(!audio.on);
 };
+
+
+/* ---------------- Barre de test ---------------- */
+if (TEST){
+  const tb = $('testbar'), sel = $('tbDay');
+  for (let d = 0; d <= 25; d++){ const o = document.createElement('option'); o.value = d; o.textContent = d === 0 ? '30 novembre' : d + ' déc.'; sel.appendChild(o); }
+  tb.hidden = false;
+  sel.onchange = () => { T.simDay = sel.value === '' ? null : +sel.value; refreshHud(); toast(T.simDay == null ? 'Date réelle' : `Léa verrait la maison comme le <b>${T.simDay === 0 ? '30 novembre' : T.simDay + ' décembre'}</b>`); };
+  $('tbAll').onchange = (e) => { T.all = e.target.checked; refreshHud(); toast(T.all ? 'Toutes les cases sont débloquées' : 'Les cases suivent la date (comme pour Léa)'); };
+  $('tbReset').onclick = () => { opened.clear(); saveOpened(); refreshHud(); toast('Toutes les cases sont refermées (mode test)'); };
+}
 
 /* ---------------- Ouverture d'une case ---------------- */
 let busy = false, activeDay = 0;

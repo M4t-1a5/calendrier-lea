@@ -29,3 +29,8 @@ cases: {
 ## Mettre en ligne
 
 Chaque `git push` sur `main` met à jour le site GitHub Pages en une minute environ.
+
+## Refermer les cases après un test
+
+- Les cases ouvertes en mode `#preview` ne sont jamais mémorisées.
+- Ajoute `#reset` à la fin de l'adresse pour refermer toutes les cases sur cet appareil.

@@ -279,7 +279,8 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MOBILE = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
 const PREVIEW = location.hash === '#preview';
 const YEAR = CALENDRIER.annee;
-const STORE = 'lea-avent-' + YEAR;
+const STORE = 'lea-avent-' + YEAR + '-v2';
+if (location.hash === '#reset'){ try { Object.keys(localStorage).filter(k => k.startsWith('lea-avent-')).forEach(k => localStorage.removeItem(k)); } catch(e) {} history.replaceState(null, '', location.pathname + location.search); }
 const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 
@@ -297,7 +298,7 @@ function dateLabel(d){
 }
 let opened = new Set();
 try { opened = new Set(JSON.parse(localStorage.getItem(STORE) || '[]')); } catch(e) {}
-function saveOpened(){ try { localStorage.setItem(STORE, JSON.stringify([...opened])); } catch(e) {} }
+function saveOpened(){ if (PREVIEW) return; try { localStorage.setItem(STORE, JSON.stringify([...opened])); } catch(e) {} }
 
 /* ---------------- Renderer & scène ---------------- */
 const canvas = $('scene');

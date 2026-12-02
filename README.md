@@ -1,7 +1,26 @@
 # Calendrier de l'Avent de Léa
 
 Un calendrier de l'Avent en 3D (Three.js + GSAP) : une maison enneigée avec 24 petites portes.
-Le site entier tient dans `index.html` ; les photos vont dans `photos/`.
+Le site entier tient dans `index.html` ; les photos vont dans `photos/`, les musiques dans `musique/`.
+
+## Les différents sites
+
+| Site | Adresse | À quoi il sert | Qui le voit |
+|---|---|---|---|
+| **Vraie page de Léa** | https://m4t-1a5.github.io/calendrier-lea/ | Le lien envoyé à Léa. Chaque case ne s'ouvre qu'à sa date, sans exception. | Léa (et toute personne qui a le lien) |
+| **Page de test** | https://claude.ai/artifact/9XFGFNYBuWQ2P1Kx3mvNXS | Même code, en mode test : barre rose pour tout débloquer, simuler une date, refermer les cases. N'envoie rien au suivi. | Moi seul (privé sur claude.ai) |
+| **Tableau de suivi** | https://m4t-1a5.github.io/calendrier-lea/suivi.html | Les cases ouvertes par Léa, quand, et l'historique. Mot de passe requis (pas dans le code). | Moi, avec le mot de passe |
+| **Test en local** | Live Server dans VS Code | Mode test, comme la page Claude. | Moi |
+| **Notifications** | App **ntfy**, sujet indiqué dans `suivi.html` | Alerte quand Léa arrive, ouvre une case, finit une surprise. | Moi |
+| **Base de données** | Supabase, projet « calendrier-lea » (organisation Inkarelle) | Stocke l'historique des ouvertures. | Moi |
+
+### Adresses spéciales (à ajouter à la fin du lien de la vraie page)
+
+| Ajout | Effet (sur l'appareil où on l'ouvre) |
+|---|---|
+| `#reset` | Referme toutes les cases. |
+| `#moi` | Marque l'appareil comme le mien : rien n'est envoyé au suivi. (Ouvrir `suivi.html` fait pareil.) |
+| `#pasmoi` | Retire cette marque, pour tester le suivi de bout en bout. |
 
 ## Ajouter une surprise
 

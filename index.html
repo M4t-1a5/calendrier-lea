@@ -539,6 +539,7 @@ const CALENDRIER = {
       titre: 'Notre <em>histoire</em>',
       intro: "Neuf moments, dans l'ordre.\nCeux que je ne veux jamais oublier.",
       depuis: '2025-06-03',
+      jours: 547, joursTexte: 'soit un an et demi à tes côtés',
       episodes: [
         { photo: 'photos/jour3-01.jpg', w: 1024, h: 768, titre: 'Il Vaporetto', jourJ: '2025-06-03', date: 'Le tout début', annee: 2025, couleur: '#e0564a' },
         { photo: 'photos/jour3-02.jpg', w: 768, h: 1024, titre: 'Le bal de promo', jourJ: '2025-06-19', date: '19 juin 2025', annee: 2025, couleur: '#5b86ff' },
@@ -1763,7 +1764,7 @@ function showStory(day, content){
   $('storyLead').textContent = content.intro || '';
   $('storyEndTitle').textContent = content.fin?.titre || 'À suivre…';
   $('storyEndMsg').textContent = content.fin?.message || '';
-  ST.jours = 0; ST.cur = 0; ST.start = null; $('together').hidden = !content.depuis; $('sc').hidden = !content.depuis; $('sc').classList.remove('on'); $('scN').textContent = '0';
+  ST.jours = 0; ST.cur = 0; ST.start = null; $('together').hidden = !content.depuis; $('sc').hidden = true; $('sc').classList.remove('on'); $('scN').textContent = '0';
   if (content.depuis){
     const [y, m, d] = content.depuis.split('-').map(Number), start = new Date(y, m - 1, d), now = new Date(); ST.start = start;
     const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1772,7 +1773,8 @@ function showStory(day, content){
     if (dd < 0){ mm--; dd += new Date(today0.getFullYear(), today0.getMonth(), 0).getDate(); }
     if (mm < 0){ yy--; mm += 12; }
     const parts = []; if (yy) parts.push(yy + (yy > 1 ? ' ans' : ' an')); if (mm) parts.push(mm + ' mois'); if (dd) parts.push(dd + (dd > 1 ? ' jours' : ' jour'));
-    $('togetherB').textContent = parts.length ? 'soit ' + parts.join(', ').replace(/, ([^,]*)$/, ' et $1') + ' à tes côtés' : '';
+    if (content.jours) ST.jours = content.jours;
+    $('togetherB').textContent = content.joursTexte ? content.joursTexte : parts.length ? 'soit ' + parts.join(', ').replace(/, ([^,]*)$/, ' et $1') + ' à tes côtés' : '';
     $('togetherN').textContent = '0';
     $('togetherD').textContent = `depuis le ${d === 1 ? '1er' : d} ${MOIS[m - 1]} ${y}`;
   }
@@ -1806,11 +1808,10 @@ function showStory(day, content){
       if (t.classList.contains('chap')){
         ST.idx = +t.dataset.i; storyEl.style.setProperty('--tint', getComputedStyle(t).getPropertyValue('--accent').trim());
         $('storyCount').innerHTML = `Épisode <b>${ST.idx + 1}</b> / ${ST.chaps.length}`;
-        if (t.dataset.j != null && ST.start){ $('sc').classList.add('on'); countTo(+t.dataset.j); }
       }
       if (t.id === 'storyEnd') $('sc').classList.remove('on');
       if (t.id === 'storyEnd' && !ST.done){ ST.done = true; stopAuto(); setTimeout(heartBurst, REDUCED ? 100 : 2900);
-        if (ST.jours){ const o = { n: ST.cur }; $('togetherN').textContent = ST.cur; gsap.to(o, { n: ST.jours, duration: REDUCED ? .2 : 2.6, ease: 'power3.out', delay: .5, onUpdate: () => { $('togetherN').textContent = Math.round(o.n); } }); } track('histoire_fin', activeDay); audio.chime(); $('storyCount').textContent = 'Fin'; }
+        if (ST.jours){ const o = { n: 0 }; $('togetherN').textContent = '0'; gsap.to(o, { n: ST.jours, duration: REDUCED ? .2 : 2.6, ease: 'power3.out', delay: .5, onUpdate: () => { $('togetherN').textContent = Math.round(o.n); } }); } track('histoire_fin', activeDay); audio.chime(); $('storyCount').textContent = 'Fin'; }
     }
   }, { root: storyScroll, threshold: .45 });
   [...wrap.children, $('storyEnd')].forEach(el => ST.io.observe(el));

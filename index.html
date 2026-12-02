@@ -1614,7 +1614,7 @@ function setOpenState(c, instant){
   loadPhotoInto(c);
 }
 function loadPhotoInto(c){
-  const content = CALENDRIER.cases[c.day]; if (!content?.photo || content.type === 'buee' || c.photoLoaded) return; c.photoLoaded = true;
+  const content = CALENDRIER.cases[c.day]; if (!content?.photo || content.type || c.photoLoaded) return; /* seulement les cases « lettre » : jamais de spoiler */ c.photoLoaded = true;
   new THREE.TextureLoader().load(content.photo, (t) => {
     t.colorSpace = THREE.SRGBColorSpace;
     const { w, h, round } = c.slot; const iw = t.image.width, ih = t.image.height;

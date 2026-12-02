@@ -139,6 +139,10 @@ const LABEL = {
   show_fin: ['💃', 'a regardé tout le show de la case'],
   show_stop: ['🛑', 'a arrêté le show de la case'],
   histoire_fin: ['📖', 'a regardé toute votre histoire (case'],
+  quiz_0: ['🧮', 'a eu 0/3 au quiz de maths (case'],
+  quiz_1: ['🧮', 'a eu 1/3 au quiz de maths (case'],
+  quiz_2: ['🧮', 'a eu 2/3 au quiz de maths (case'],
+  quiz_3: ['🏆', 'a eu 3/3 au quiz de maths (case'],
 };
 const fmtTime = (d) => d.toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const fmtShort = (d) => d.toLocaleString('fr-FR', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -183,7 +187,7 @@ function render(rows){
     const first = list.find(e => e.evenement === 'ouverture') || list.find(e => e.evenement === 'revu');
     const el = document.createElement('div'); el.className = 'case';
     let badge = '';
-    if (list.some(e => e.evenement === 'histoire_fin')) badge = '📖'; else if (list.some(e => e.evenement === 'show_fin')) badge = '💃'; else if (list.some(e => e.evenement === 'buee')) badge = '🚿';
+    if (list.some(e => e.evenement === 'quiz_3')) badge = '🏆'; else if (list.some(e => e.evenement.startsWith('quiz_'))) badge = '🧮'; else if (list.some(e => e.evenement === 'histoire_fin')) badge = '📖'; else if (list.some(e => e.evenement === 'show_fin')) badge = '💃'; else if (list.some(e => e.evenement === 'buee')) badge = '🚿';
     if (first){ el.classList.add('open'); el.innerHTML = `${i}<small>${first.d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} ${first.d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</small>${badge ? `<i>${badge}</i>` : ''}`;
       const revus = list.filter(e => e.evenement === 'revu').length; el.title = `Ouverte ${fmtTime(first.d)}${revus ? ` · revue ${revus} fois` : ''}`; }
     else if (i <= t){ el.classList.add('waiting'); el.innerHTML = `${i}<small>à ouvrir</small>`; }
@@ -195,7 +199,7 @@ function render(rows){
   for (const e of ev.slice(0, 60)){
     const [icon, txt] = LABEL[e.evenement] || ['•', e.evenement];
     const li = document.createElement('li');
-    li.innerHTML = `<span>${icon}</span><span>Léa ${txt}${e.jour ? ' <b>' + e.jour + '</b>' : ''}${e.evenement === 'histoire_fin' ? ')' : ''}<br><span class="d">${e.appareil || ''}</span></span><span class="t" title="${fmtTime(e.d)}">${fmtShort(e.d)}<br>${ago(e.d)}</span>`;
+    li.innerHTML = `<span>${icon}</span><span>Léa ${txt}${e.jour ? ' <b>' + e.jour + '</b>' : ''}${(e.evenement === 'histoire_fin' || e.evenement.startsWith('quiz_')) ? ')' : ''}<br><span class="d">${e.appareil || ''}</span></span><span class="t" title="${fmtTime(e.d)}">${fmtShort(e.d)}<br>${ago(e.d)}</span>`;
     f.appendChild(li);
   }
 }

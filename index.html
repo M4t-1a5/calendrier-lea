@@ -391,6 +391,77 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
 .f1-start.gone{opacity:0;pointer-events:none;}
 .f1-skip{position:absolute;right:max(16px, env(safe-area-inset-right, 0px));bottom:calc(env(safe-area-inset-bottom, 0px) + 14px);z-index:4;}
 
+
+/* ---------- Quiz : copie double à petits carreaux ---------- */
+.quiz{position:fixed;inset:0;z-index:19;overflow-y:auto;background:rgba(8,10,24,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .6s;
+  padding-left:max(12px, env(safe-area-inset-left, 0px));padding-right:max(12px, env(safe-area-inset-right, 0px));padding-block:calc(env(safe-area-inset-top, 0px) + 18px) calc(env(safe-area-inset-bottom, 0px) + 24px);}
+.quiz.on{opacity:1;}
+.copie{position:relative;box-sizing:border-box;width:min(760px,100%);margin:0 auto;color:#1d2a4a;border-radius:3px;padding:26px 22px 28px 64px;
+  background-color:#fdfdf8;background-image:linear-gradient(90deg, transparent 50px, #e9545e 50px, #e9545e 52px, transparent 52px),
+    linear-gradient(rgba(120,150,200,.28) 1px, transparent 1px), linear-gradient(90deg, rgba(120,150,200,.28) 1px, transparent 1px);
+  background-size:100% 100%, 100% 20px, 20px 100%;box-shadow:0 30px 80px -20px rgba(0,0,0,.7), 0 0 0 1px rgba(0,0,0,.06);
+  transform:translateY(30px) rotate(-.6deg);transition:transform .9s cubic-bezier(.16,1,.3,1);}
+.quiz.on .copie{transform:rotate(-.4deg);}
+.copie::before{content:"";position:absolute;left:18px;top:30px;bottom:30px;width:14px;background:radial-gradient(circle,#0b0f24 0 4px,transparent 5px) 0 0/14px 60px repeat-y;opacity:.85;}
+.q-head{font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#47608f;margin:0;}
+.q-title{font-family:var(--display);font-size:clamp(34px,5vw,48px);font-weight:700;margin:4px 0 6px;color:#14224a;line-height:1;}
+.q-title em{color:#c62f3b;}
+.q-rules{font-family:var(--hand);font-size:clamp(20px,2.4vw,24px);line-height:1.2;color:#2c3e6b;white-space:pre-line;margin:0 0 16px;}
+.prize{position:relative;display:flex;gap:14px;align-items:center;background:#fff;border:2px dashed #c62f3b;border-radius:10px;padding:10px;margin-bottom:22px;box-shadow:0 6px 16px -10px rgba(0,0,0,.4);}
+.prize-img{position:relative;flex:none;width:min(46%, 280px);aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:#e8dcc6;}
+.prize-img img{width:100%;height:100%;object-fit:cover;display:block;filter:blur(var(--blur,18px)) saturate(1.1);transform:scale(1.08);transition:filter 1.2s ease;}
+.prize-img .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:64px;background:linear-gradient(160deg,#f3e6cc,#d9c09a);filter:blur(var(--blur,18px));transition:filter 1.2s ease;}
+.prize-txt{display:flex;flex-direction:column;gap:6px;min-width:0;}
+.prize-txt b{font-family:var(--display);font-size:clamp(22px,3vw,30px);color:#14224a;line-height:1.05;}
+.locks{display:flex;gap:6px;font-size:22px;}
+.locks span{transition:transform .5s cubic-bezier(.2,1.6,.3,1);}
+.locks span.ok{transform:scale(1.25);}
+.q-card{display:flex;flex-direction:column;gap:14px;}
+.q-meta{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-family:var(--ui);font-size:12px;font-weight:700;color:#47608f;letter-spacing:.08em;text-transform:uppercase;}
+.q-meta .stars{color:#c62f3b;font-size:16px;letter-spacing:.1em;}
+.q-text{font-family:var(--display);font-size:clamp(23px,3.2vw,30px);line-height:1.5;color:#14224a;margin:0;}
+.q-text i,.q-opt i,.q-fix i{font-style:italic;}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 .15em;font-size:.92em;}
+.frac > span:first-child{border-bottom:1.5px solid currentColor;padding:0 .15em .05em;}
+.frac > span:last-child{padding-top:.05em;}
+.big{font-size:1.35em;vertical-align:-.08em;}
+.int{font-size:1.4em;display:inline-flex;align-items:center;vertical-align:-.15em;}
+.lim{display:inline-flex;flex-direction:column;font-size:.45em;line-height:1.15;margin-left:-.05em;}
+.q-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.q-opt{box-sizing:border-box;min-width:0;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;border-radius:12px;border:2px solid #b9c6e2;background:rgba(255,255,255,.85);color:#14224a;
+  font-family:var(--display);font-size:clamp(24px,3.2vw,30px);text-align:left;transition:transform .2s, border-color .2s, background .2s, box-shadow .2s;}
+.q-opt:hover:not(:disabled){transform:translateY(-2px);border-color:#47608f;box-shadow:0 8px 18px -10px rgba(20,34,74,.5);}
+.q-opt .l{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#14224a;color:#fff;font-family:var(--ui);font-size:13px;font-weight:700;}
+.q-opt.good{border-color:#1f9d55;background:#e3f6ea;}
+.q-opt.good .l{background:#1f9d55;}
+.q-opt.bad{border-color:#c62f3b;background:#fbe4e6;animation:nope .4s;}
+.q-opt.bad .l{background:#c62f3b;}
+.q-opt:disabled{cursor:default;}
+@keyframes nope{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.q-fix{font-family:var(--hand);font-size:clamp(21px,2.6vw,25px);line-height:1.25;color:#c62f3b;margin:0;opacity:0;transform:translateY(8px);transition:opacity .5s, transform .5s;}
+.q-fix.on{opacity:1;transform:none;}
+.q-stamp{position:absolute;right:20px;top:110px;font-family:var(--ui);font-weight:800;font-size:clamp(28px,4vw,40px);letter-spacing:.06em;padding:6px 14px;border:4px solid currentColor;border-radius:10px;transform:rotate(12deg) scale(2.5);opacity:0;pointer-events:none;}
+.q-stamp.on{animation:stamp .5s cubic-bezier(.2,1.3,.3,1) forwards;}
+@keyframes stamp{to{transform:rotate(12deg) scale(1);opacity:.85}}
+.q-next{align-self:flex-end;border:none;border-radius:999px;background:#14224a;color:#fff;font-weight:700;font-size:15px;padding:12px 20px;opacity:0;pointer-events:none;transition:opacity .4s;}
+.q-next.on{opacity:1;pointer-events:auto;}
+.q-end{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:10px 0 4px;}
+.q-end h2{margin:0;font-family:var(--display);font-size:clamp(38px,6vw,60px);color:#14224a;line-height:1.05;text-wrap:balance;}
+.q-end p{margin:0;font-family:var(--hand);font-size:clamp(24px,3vw,30px);color:#2c3e6b;white-space:pre-line;}
+.q-score{font-family:var(--display);font-weight:700;font-size:clamp(70px,12vw,120px);line-height:1;color:#c62f3b;font-variant-numeric:tabular-nums;}
+.galop{position:fixed;bottom:10vh;left:-120px;font-size:90px;z-index:25;pointer-events:none;animation:galop 2.6s linear forwards;}
+@keyframes galop{0%{transform:translateX(0) translateY(0)}25%{transform:translateX(30vw) translateY(-18px)}50%{transform:translateX(60vw) translateY(0)}75%{transform:translateX(90vw) translateY(-18px)}100%{transform:translateX(calc(100vw + 240px)) translateY(0)}}
+.q-close{border:none;border-radius:999px;background:#c62f3b;color:#fff;font-weight:700;font-size:15px;padding:13px 22px;margin-top:8px;}
+.q-x{position:absolute;right:12px;top:12px;border:1px solid #b9c6e2;background:#fff;color:#14224a;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;}
+@media (max-width:560px){
+  .copie{padding:20px 14px 22px 44px;background-image:linear-gradient(90deg, transparent 34px, #e9545e 34px, #e9545e 36px, transparent 36px), linear-gradient(rgba(120,150,200,.28) 1px, transparent 1px), linear-gradient(90deg, rgba(120,150,200,.28) 1px, transparent 1px);}
+  .copie::before{left:10px;width:12px;}
+  .q-opts{grid-template-columns:1fr;}
+  .prize{flex-direction:column;align-items:stretch;}
+  .prize-img{width:100%;}
+  .q-stamp{top:auto;bottom:30%;right:10px;}
+}
+
 /* ---------- Barre de test (jamais sur la vraie page) ---------- */
 .testbar{position:fixed;z-index:13;left:50%;top:calc(env(safe-area-inset-top, 0px) + 12px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
   max-width:calc(100vw - 32px);background:rgba(40,8,30,.82);border:1px dashed #ff7ac8;border-radius:16px;padding:7px 10px;font-size:12px;color:#ffe3f1;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
@@ -537,6 +608,21 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
   <button class="story-btn f1-skip" id="f1Stop" type="button">Arrêter</button>
 </div>
 
+<div class="quiz" id="quiz" hidden role="dialog" aria-modal="true" aria-labelledby="qTitle">
+  <article class="copie" id="copie">
+    <button class="q-x" id="qX" type="button">Fermer</button>
+    <p class="q-head" id="qHead"></p>
+    <h2 class="q-title" id="qTitle"></h2>
+    <p class="q-rules" id="qRules"></p>
+    <div class="prize">
+      <div class="prize-img" id="prizeImg"><img id="prizePic" alt="L'annonce du cheval à gagner"></div>
+      <div class="prize-txt"><b id="prizeTitle"></b><div class="locks" id="locks" aria-label="Bonnes réponses"></div><span style="font-family:var(--hand);font-size:20px;color:#47608f">Chaque bonne réponse enlève du flou…</span></div>
+    </div>
+    <div id="qBody"></div>
+    <div class="q-stamp" id="qStamp" aria-hidden="true"></div>
+  </article>
+</div>
+
 <div class="gift" id="gift" hidden role="dialog" aria-modal="true" aria-labelledby="giftTitle">
   <canvas id="hearts"></canvas>
   <article class="card" id="card">
@@ -629,7 +715,30 @@ const CALENDRIER = {
       mots: ['LIGHTS OUT ! 🏁', 'MAX VERSTAPPEN', '33', 'SIMPLY LOVELY 🧡', 'P1 🏆', 'TU TU TU DU… 🎺', 'CHAMPION DU MONDE', 'DRS ACTIVÉ ⚡'],
       finA: "C'est lui le meilleur pilote 🏁", finB: '…et un gros bisous 😘'
     },
-    // 5: { titre: '…', message: '…', photo: 'photos/jour5.jpg', legende: '…' },
+    5: {
+      type: 'quiz',
+      titre: 'Jour <em>cinq</em>',
+      enTete: 'Concours 2026 — Épreuve de mathématiques · Filière PSI',
+      consignes: "Durée : le temps qu'il faut. L'usage de la calculatrice est interdit.\nTrois bonnes réponses… et je t'achète un cheval 🐴",
+      prix: { photo: 'photos/jour5-cheval.jpg', titre: 'À gagner : un cheval' },
+      questions: [
+        { niveau: 1, theme: 'Réduction des endomorphismes',
+          enonce: 'Soit <i>A</i> ∈ ℳ<sub>3</sub>(ℝ) telle que <i>A</i><sup>2</sup> = <i>A</i> et rg(<i>A</i>) = 2.<br>Que vaut det(<i>A</i> + <i>I</i><sub>3</sub>) ?',
+          choix: ['2', '6', '4', '8'], bonne: 2,
+          correction: '<i>A</i> est un projecteur : il est diagonalisable, de valeurs propres 1, 1 et 0. Donc <i>A</i> + <i>I</i><sub>3</sub> a pour valeurs propres 2, 2 et 1, et son déterminant vaut 4.' },
+        { niveau: 2, theme: 'Séries entières',
+          enonce: 'Quel est le rayon de convergence de la série entière <span class="big">∑</span> <span class="frac"><span>n! <i>x</i><sup>n</sup></span><span>n<sup>n</sup></span></span> ?',
+          choix: ['1', '<span class="frac"><span>1</span><span>e</span></span>', '+∞', 'e'], bonne: 3,
+          correction: "Règle de d'Alembert : |<i>a</i><sub>n+1</sub> / <i>a</i><sub>n</sub>| = (n / (n+1))<sup>n</sup> → 1/e. Donc <i>R</i> = e." },
+        { niveau: 3, theme: 'Intégration terme à terme',
+          enonce: 'Que vaut <span class="int">∫<span class="lim"><span>1</span><span>0</span></span></span> ln(<i>t</i>) ln(1 − <i>t</i>) d<i>t</i> ?',
+          choix: ['<span class="frac"><span>π<sup>2</sup></span><span>6</span></span> − 1', '2 − <span class="frac"><span>π<sup>2</sup></span><span>6</span></span>', '1 − <span class="frac"><span>π<sup>2</sup></span><span>12</span></span>', '2 − <span class="frac"><span>π<sup>2</sup></span><span>3</span></span>'], bonne: 1,
+          correction: 'On développe ln(1 − <i>t</i>) = −∑ <i>t</i><sup>n</sup>/n, on intègre terme à terme avec ∫<sub>0</sub><sup>1</sup> <i>t</i><sup>n</sup> ln <i>t</i> d<i>t</i> = −1/(n+1)<sup>2</sup>, puis ∑ 1/(n(n+1)<sup>2</sup>) = 2 − π<sup>2</sup>/6.' }
+      ],
+      finGagne: { titre: '3/3 ! 🏆', message: "Incroyable… le cheval est à toi 🐴\n(on en reparle 😅)" },
+      finPerdu: { titre: 'Le cheval s’enfuit au galop 🐎💨', message: "C'était presque ! Mais je t'aime quand même,\nmême sans cheval." }
+    },
+    // 6: { titre: '…', message: '…', photo: 'photos/jour6.jpg', legende: '…' },
   }
 };
 
@@ -1453,6 +1562,10 @@ const NOTIF = {
   buee: (d) => ['🚿 Buée essuyée…', `Elle a découvert la photo surprise de la case ${d} 😳`, 4],
   show_fin: () => ['💃 Show terminé', 'Elle a regardé le show jusqu’au bout !', 3],
   show_stop: () => ['🛑 Show arrêté', 'Elle a coupé le show avant la fin.', 3],
+  quiz_3: () => ['🏆 Quiz : 3/3 !', 'Elle a tout bon… prépare le van pour le cheval 🐴', 5],
+  quiz_2: () => ['🧮 Quiz : 2/3', 'Presque ! Le cheval s’est enfui au galop.', 4],
+  quiz_1: () => ['🧮 Quiz : 1/3', 'Pas de cheval cette fois.', 4],
+  quiz_0: () => ['🧮 Quiz : 0/3', 'Le cheval est loin… 🐎💨', 4],
   histoire_fin: (d) => ['📖 Votre histoire', `Elle a regardé tous les épisodes de la case ${d} 🥹`, 4],
 };
 function track(evenement, jour = 0){
@@ -1563,6 +1676,7 @@ function showGift(day){
   if (content?.type === 'buee') return showFog(day, content);
   if (content?.type === 'histoire') return showStory(day, content);
   if (content?.type === 'f1') return showF1(day, content);
+  if (content?.type === 'quiz') return showQuiz(day, content);
   const card = $('card');
   $('giftDate').textContent = dateLabel(day);
   $('giftTitle').innerHTML = content?.titre || `Jour ${day}`;
@@ -1610,7 +1724,7 @@ function returnHome(){
 }
 $('giftClose').onclick = closeGift;
 gift.addEventListener('click', (e) => { if (e.target === gift || e.target.id === 'hearts') closeGift(); });
-addEventListener('keydown', (e) => { if (e.key === 'Escape'){ if (F1.on) endF1(false); else if (ST.on) closeStory(); else if (party.on) endParty(); else if (!fogEl.hidden && F.on) abortFog(); else if (!gift.hidden) closeGift(); else toggleDrawer(false); } });
+addEventListener('keydown', (e) => { if (e.key === 'Escape'){ if (QZ.on) closeQuiz(); else if (F1.on) endF1(false); else if (ST.on) closeStory(); else if (party.on) endParty(); else if (!fogEl.hidden && F.on) abortFog(); else if (!gift.hidden) closeGift(); else toggleDrawer(false); } });
 
 /* coeurs flottants */
 const hc = $('hearts'), hx = hc.getContext('2d'); let hearts = [];
@@ -2030,6 +2144,64 @@ function endF1(natural){
 }
 $('f1Close').onclick = () => endF1(true);
 $('f1Stop').onclick = () => endF1(false);
+
+
+/* =====================================================================
+   QUIZ — copie double, 3 questions, un cheval à gagner
+   ===================================================================== */
+const quizEl = $('quiz');
+const QZ = { on: false, c: null, i: 0, score: 0 };
+function showQuiz(day, content){
+  Object.assign(QZ, { on: true, c: content, i: 0, score: 0 });
+  $('qHead').textContent = content.enTete || ''; $('qTitle').innerHTML = content.titre || 'Quiz'; $('qRules').textContent = content.consignes || '';
+  $('prizeTitle').textContent = content.prix?.titre || 'À gagner';
+  const box = $('prizeImg'); box.querySelector('.ph')?.remove(); box.style.setProperty('--blur', '18px');
+  const pic = $('prizePic'); pic.hidden = false; pic.onerror = () => { pic.hidden = true; const ph = document.createElement('div'); ph.className = 'ph'; ph.textContent = '🐴'; box.appendChild(ph); }; pic.src = content.prix?.photo || '';
+  $('locks').innerHTML = content.questions.map(() => '<span>🔒</span>').join('');
+  quizEl.hidden = false; quizEl.scrollTop = 0; requestAnimationFrame(() => quizEl.classList.add('on'));
+  renderQ();
+}
+function renderQ(){
+  const q = QZ.c.questions[QZ.i], n = QZ.c.questions.length;
+  $('qStamp').className = 'q-stamp';
+  $('qBody').innerHTML = `<div class="q-card">
+    <div class="q-meta"><span>Question ${QZ.i + 1} / ${n} · ${q.theme}</span><span class="stars" aria-label="Difficulté ${q.niveau} sur 3">${'★'.repeat(q.niveau)}${'☆'.repeat(3 - q.niveau)}</span></div>
+    <p class="q-text">${q.enonce}</p>
+    <div class="q-opts">${q.choix.map((c, j) => `<button class="q-opt" type="button" data-j="${j}"><span class="l">${'ABCD'[j]}</span><span>${c}</span></button>`).join('')}</div>
+    <p class="q-fix" id="qFix"></p>
+    <button class="q-next" id="qNext" type="button">${QZ.i + 1 < n ? 'Question suivante →' : 'Voir le résultat →'}</button>
+  </div>`;
+  $('qBody').querySelectorAll('.q-opt').forEach(b => b.onclick = () => answer(+b.dataset.j));
+  $('qNext').onclick = () => { QZ.i++; if (QZ.i < n) renderQ(); else endQuiz(); $('copie').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  setTimeout(() => $('qBody').querySelector('.q-opt')?.focus({ preventScroll: true }), 300);
+}
+function answer(j){
+  const q = QZ.c.questions[QZ.i], opts = [...$('qBody').querySelectorAll('.q-opt')], ok = j === q.bonne;
+  opts.forEach(o => { o.disabled = true; }); opts[q.bonne].classList.add('good'); if (!ok) opts[j].classList.add('bad');
+  const st = $('qStamp'); st.textContent = ok ? 'JUSTE' : 'FAUX'; st.style.color = ok ? '#1f9d55' : '#c62f3b'; st.className = 'q-stamp on';
+  const fx = $('qFix'); fx.innerHTML = (ok ? 'Bravo ! ' : 'Correction : ') + q.correction; requestAnimationFrame(() => fx.classList.add('on'));
+  if (ok){
+    QZ.score++; audio.chime();
+    const L = $('locks').children[QZ.i]; L.textContent = '🔓'; L.classList.add('ok');
+    $('prizeImg').style.setProperty('--blur', [18, 10, 4, 0][QZ.score] + 'px');
+  } else { audio.thud(); const L = $('locks').children[QZ.i]; L.textContent = '❌'; }
+  $('qNext').classList.add('on'); setTimeout(() => $('qNext').focus({ preventScroll: true }), 400);
+}
+function endQuiz(){
+  const n = QZ.c.questions.length, win = QZ.score === n, f = win ? QZ.c.finGagne : QZ.c.finPerdu;
+  track('quiz_' + QZ.score, activeDay); $('qStamp').className = 'q-stamp';
+  $('prizeImg').style.setProperty('--blur', '0px');
+  $('qBody').innerHTML = `<div class="q-end"><div class="q-score">${QZ.score}/${n}</div><h2>${f?.titre || ''}</h2><p>${f?.message || ''}</p><button class="q-close" id="qClose" type="button">Refermer la case</button></div>`;
+  $('qClose').onclick = closeQuiz;
+  if (win){ audio.chime(); for (let i = 0; i < 30; i++) setTimeout(() => { const e = document.createElement('span'); e.className = 'emoji'; e.style.zIndex = 26; e.style.position = 'fixed'; e.textContent = ['🐴', '🏆', '🎉', '✨', '🥕'][i % 5]; e.style.left = (Math.random() * 94) + '%'; e.style.setProperty('--r', ((Math.random() - .5) * 600 | 0) + 'deg'); document.body.appendChild(e); setTimeout(() => e.remove(), 3200); }, i * 60); }
+  else { const g = document.createElement('span'); g.className = 'galop'; g.textContent = '🐎'; document.body.appendChild(g); setTimeout(() => g.remove(), 2800); audio.twinkle(); }
+}
+function closeQuiz(){
+  if (!QZ.on) return; QZ.on = false;
+  quizEl.classList.remove('on'); setTimeout(() => { quizEl.hidden = true; }, 600);
+  returnHome();
+}
+$('qX').onclick = closeQuiz;
 
 /* =====================================================================
    LE SHOW — musique, affiche qui danse, maison qui danse

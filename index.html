@@ -340,6 +340,57 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
 .heart-fly{position:absolute;left:50%;top:38%;font-size:22px;pointer-events:none;z-index:0;animation:hfly 2.6s cubic-bezier(.2,.8,.3,1) forwards;}
 @keyframes hfly{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}12%{opacity:1}100%{transform:translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.2) rotate(var(--r));opacity:0}}
 
+
+/* ---------- Case F1 : départ, drop, Max ---------- */
+.f1{position:fixed;inset:0;z-index:19;overflow:hidden;background:#07070b;opacity:0;transition:opacity .6s;--red:#ff1e2d;--orange:#ff7a00;--blue:#1e41ff;--k:0;--p:0;}
+.f1.on{opacity:1;}
+.f1-stage{position:absolute;inset:0;will-change:transform;}
+.f1-bg{position:absolute;inset:-10%;background:
+  radial-gradient(ellipse at 50% 30%, rgba(255,30,45,calc(var(--p) * .35)), transparent 60%),
+  repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 2px, transparent 2px 120px),
+  linear-gradient(180deg,#0b0b12,#141420 60%,#0b0b10);}
+.f1-vig{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 calc(60px + var(--p) * 180px) rgba(255,0,20,calc(var(--p) * .55));}
+.f1-flag{position:absolute;inset:-50%;opacity:0;transform:rotate(-14deg);background:repeating-conic-gradient(#111 0 25%, #f2f2f2 0 50%) 0 0/120px 120px;animation:flag 3s linear infinite;}
+@keyframes flag{to{background-position:240px 120px}}
+.f1-rays{position:absolute;inset:-50%;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 55%, rgba(255,122,0,.55) 0 4deg, transparent 4deg 14deg, rgba(30,65,255,.5) 14deg 18deg, transparent 18deg 30deg);animation:spin 9s linear infinite;mix-blend-mode:screen;}
+.f1.dropped .f1-flag{opacity:.16;transition:opacity .2s;}
+.f1.dropped .f1-rays{opacity:.85;transition:opacity .2s;}
+.f1-num{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%) scale(calc(1 + var(--k) * .06));font-family:var(--display);font-weight:700;font-style:italic;font-size:min(72vw,70vh);line-height:1;color:transparent;
+  -webkit-text-stroke:3px var(--orange);opacity:0;text-shadow:0 0 60px rgba(255,122,0,.35);pointer-events:none;}
+.f1.dropped .f1-num{opacity:.9;}
+.f1-gantry{position:absolute;left:50%;top:calc(env(safe-area-inset-top, 0px) + 9vh);transform:translateX(-50%);display:flex;gap:clamp(6px,1.6vw,16px);padding:clamp(8px,1.4vw,14px);background:#050505;border-radius:12px;
+  box-shadow:0 0 0 3px #222, 0 20px 60px rgba(0,0,0,.8);transition:opacity .3s, transform .6s cubic-bezier(.6,0,.4,1);}
+.f1.dropped .f1-gantry{opacity:0;transform:translate(-50%,-160%);}
+.f1-gantry .unit{display:flex;flex-direction:column;gap:clamp(5px,1vw,10px);background:#0d0d0d;border-radius:8px;padding:clamp(5px,.9vw,9px);}
+.f1-gantry i{display:block;width:clamp(30px,7vw,64px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#2a0d10,#120507);box-shadow:inset 0 2px 6px rgba(0,0,0,.8);transition:background .06s, box-shadow .06s;}
+.f1-gantry .unit.on i:last-child{background:radial-gradient(circle at 40% 35%,#ff8a8a,#ff1e2d 45%,#a1000c);box-shadow:0 0 30px 8px rgba(255,30,45,.75), 0 0 80px 20px rgba(255,30,45,.35);}
+.f1-say{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);width:min(92vw,900px);text-align:center;font-family:var(--display);font-weight:700;font-style:italic;font-size:clamp(34px,6vw,72px);line-height:1.05;color:#fff;text-wrap:balance;margin:0;
+  text-shadow:0 4px 30px rgba(0,0,0,.8);transition:opacity .4s;}
+.f1-say .in{display:inline-block;animation:say .7s cubic-bezier(.2,1.3,.3,1);}
+@keyframes say{from{opacity:0;transform:translateY(24px) scale(.9);filter:blur(8px)}}
+.f1.dropped .f1-say{opacity:0;}
+.f1-max{position:absolute;left:50%;bottom:-58vh;height:150vh;width:auto;max-width:none;transform-origin:50% 22%;opacity:0;pointer-events:none;filter:drop-shadow(0 0 40px rgba(255,122,0,.45)) drop-shadow(0 30px 40px rgba(0,0,0,.6));will-change:transform;}
+.f1-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;}
+#f1Words .word{font-family:var(--ui);font-style:italic;font-weight:800;letter-spacing:.02em;font-size:clamp(28px,5vw,64px);text-transform:uppercase;--h:28;}
+.f1-end{position:absolute;left:0;right:0;bottom:0;padding-top:16vh;padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 8vh);background:linear-gradient(180deg,transparent,rgba(8,4,12,.55) 35%,rgba(8,4,12,.88));opacity:0;transition:opacity .5s;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;pointer-events:none;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));}
+.f1-end h2{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(40px,7vw,96px);line-height:1;color:#fff;text-wrap:balance;text-shadow:0 0 30px rgba(255,122,0,.8), 0 6px 0 #a83f00, 0 10px 40px rgba(0,0,0,.7);opacity:0;transform:scale(2);filter:blur(10px);}
+.f1-end p{margin:0;font-family:var(--script);font-size:clamp(46px,7vw,90px);line-height:1;color:#ffd1e3;text-shadow:0 0 24px rgba(255,80,160,.8), 0 4px 20px rgba(0,0,0,.7);opacity:0;transform:translateY(20px);}
+.f1-end button{pointer-events:auto;margin-top:16px;opacity:0;}
+.f1.final .f1-end{opacity:1;}
+.f1.final .f1-end h2{opacity:1;transform:none;filter:none;transition:opacity .4s, transform .7s cubic-bezier(.2,1.2,.3,1), filter .5s;}
+.f1.final .f1-end p{opacity:1;transform:none;transition:opacity .8s 1.4s, transform .9s 1.4s cubic-bezier(.2,1.2,.3,1);}
+.f1.final .f1-end button{opacity:1;transition:opacity .6s 2.6s;}
+.kiss{position:absolute;bottom:-60px;font-size:clamp(30px,5vw,54px);pointer-events:none;animation:kiss 3.4s ease-out forwards;}
+@keyframes kiss{0%{transform:translateY(0) scale(.6) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(-95vh) scale(1.3) rotate(var(--r));opacity:0}}
+.f1-start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;background:rgba(7,7,11,.88);z-index:3;transition:opacity .4s;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));}
+.f1-start h2{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(42px,7vw,80px);color:#fff;line-height:1;}
+.f1-start h2 em{color:var(--gold);}
+.f1-start p{margin:0;color:var(--frost);font-size:16px;}
+.f1-start.gone{opacity:0;pointer-events:none;}
+.f1-skip{position:absolute;right:max(16px, env(safe-area-inset-right, 0px));bottom:calc(env(safe-area-inset-bottom, 0px) + 14px);z-index:4;}
+
 /* ---------- Barre de test (jamais sur la vraie page) ---------- */
 .testbar{position:fixed;z-index:13;left:50%;top:calc(env(safe-area-inset-top, 0px) + 12px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
   max-width:calc(100vw - 32px);background:rgba(40,8,30,.82);border:1px dashed #ff7ac8;border-radius:16px;padding:7px 10px;font-size:12px;color:#ffe3f1;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
@@ -470,6 +521,22 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
   </div>
 </div>
 
+<div class="f1" id="f1" hidden role="dialog" aria-modal="true" aria-label="Surprise du jour">
+  <div class="f1-stage" id="f1Stage">
+    <div class="f1-bg"></div><div class="f1-flag"></div><div class="f1-rays"></div>
+    <div class="f1-num" aria-hidden="true">33</div>
+    <div class="f1-gantry" id="f1Gantry" aria-hidden="true"></div>
+    <p class="f1-say" id="f1Say" aria-live="polite"></p>
+    <img class="f1-max" id="f1Max" alt="">
+    <div id="f1Words"></div>
+    <div class="f1-end" id="f1End"><h2 id="f1EndA"></h2><p id="f1EndB"></p><button class="party-stop" id="f1Close" type="button">Refermer la case</button></div>
+    <div class="f1-vig"></div>
+  </div>
+  <div class="f1-flash" id="f1Flash"></div>
+  <div class="f1-start" id="f1Start"><h2 id="f1Title"></h2><p>Monte le son à fond 🔊</p><button class="party-go" id="f1Go" type="button">Démarrer 🏁</button></div>
+  <button class="story-btn f1-skip" id="f1Stop" type="button">Arrêter</button>
+</div>
+
 <div class="gift" id="gift" hidden role="dialog" aria-modal="true" aria-labelledby="giftTitle">
   <canvas id="hearts"></canvas>
   <article class="card" id="card">
@@ -553,7 +620,16 @@ const CALENDRIER = {
       ],
       fin: { titre: 'À suivre…', message: "Et ce n'est que le début de notre histoire.\nJe t'aime fort, Léa." }
     },
-    // 4: { titre: '…', message: '…', photo: 'photos/jour4.jpg', legende: '…' },
+    4: {
+      type: 'f1',
+      titre: 'Jour <em>quatre</em>',
+      musique: 'musique/jour4.mp3', photo: 'photos/jour4-max.webp',
+      bpm: 128, drop: 15.0, fin: 33.75,
+      phrases: [[0.3, 'Grille de départ, case 4…'], [4.2, 'Qui est le meilleur pilote du monde ?'], [8.6, 'Concentre-toi…']],
+      mots: ['LIGHTS OUT ! 🏁', 'MAX VERSTAPPEN', '33', 'SIMPLY LOVELY 🧡', 'P1 🏆', 'TU TU TU DU… 🎺', 'CHAMPION DU MONDE', 'DRS ACTIVÉ ⚡'],
+      finA: "C'est lui le meilleur pilote 🏁", finB: '…et un gros bisous 😘'
+    },
+    // 5: { titre: '…', message: '…', photo: 'photos/jour5.jpg', legende: '…' },
   }
 };
 
@@ -1486,6 +1562,7 @@ function showGift(day){
   const content = CALENDRIER.cases[day];
   if (content?.type === 'buee') return showFog(day, content);
   if (content?.type === 'histoire') return showStory(day, content);
+  if (content?.type === 'f1') return showF1(day, content);
   const card = $('card');
   $('giftDate').textContent = dateLabel(day);
   $('giftTitle').innerHTML = content?.titre || `Jour ${day}`;
@@ -1533,7 +1610,7 @@ function returnHome(){
 }
 $('giftClose').onclick = closeGift;
 gift.addEventListener('click', (e) => { if (e.target === gift || e.target.id === 'hearts') closeGift(); });
-addEventListener('keydown', (e) => { if (e.key === 'Escape'){ if (ST.on) closeStory(); else if (party.on) endParty(); else if (!fogEl.hidden && F.on) abortFog(); else if (!gift.hidden) closeGift(); else toggleDrawer(false); } });
+addEventListener('keydown', (e) => { if (e.key === 'Escape'){ if (F1.on) endF1(false); else if (ST.on) closeStory(); else if (party.on) endParty(); else if (!fogEl.hidden && F.on) abortFog(); else if (!gift.hidden) closeGift(); else toggleDrawer(false); } });
 
 /* coeurs flottants */
 const hc = $('hearts'), hx = hc.getContext('2d'); let hearts = [];
@@ -1863,6 +1940,96 @@ storyEl.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' '){ e.preventDefault(); stopAuto(); goChap(ST.idx + 1); }
   if (e.key === 'ArrowUp' || e.key === 'PageUp'){ e.preventDefault(); stopAuto(); goChap(ST.idx - 1); }
 });
+
+
+/* =====================================================================
+   CASE F1 — feux de départ pendant la montée, Max au drop
+   ===================================================================== */
+const f1El = $('f1');
+const F1 = { wi: 0, on: false, el: null, cfg: null, est: 0, lastCT: -1, beat: -999, lit: 0, sayI: 0, dropped: false, final: false, raf: 0, gain: null };
+{ const g = $('f1Gantry'); for (let i = 0; i < 5; i++){ const u = document.createElement('div'); u.className = 'unit'; u.innerHTML = '<i></i><i></i>'; g.appendChild(u); } }
+function showF1(day, content){
+  Object.assign(F1, { on: true, cfg: content, est: 0, lastCT: -1, beat: -999, lit: 0, sayI: 0, dropped: false, final: false });
+  f1El.classList.remove('dropped', 'final'); $('f1Start').classList.remove('gone');
+  $('f1Title').innerHTML = content.titre || 'Surprise'; $('f1Say').innerHTML = ''; $('f1Words').innerHTML = '';
+  $('f1EndA').textContent = content.finA || ''; $('f1EndB').textContent = content.finB || '';
+  [...$('f1Gantry').children].forEach(u => u.classList.remove('on'));
+  const img = $('f1Max'); img.src = content.photo; img.style.opacity = 0; img.style.transform = 'translateX(-50%) scale(3)';
+  f1El.style.setProperty('--p', 0); f1El.style.setProperty('--k', 0); $('f1Stage').style.transform = '';
+  f1El.hidden = false; requestAnimationFrame(() => f1El.classList.add('on'));
+  setTimeout(() => $('f1Go').focus({ preventScroll: true }), 400);
+}
+$('f1Go').onclick = () => {
+  const c = F1.cfg; audio.init();
+  const a = new Audio(c.musique); a.preload = 'auto'; a.setAttribute('playsinline', ''); F1.el = a; F1.gain = null;
+  try { if (audio.ctx){ audio.ctx.resume(); const src = audio.ctx.createMediaElementSource(a), g = audio.ctx.createGain(); src.connect(g); g.connect(audio.ctx.destination); F1.gain = g; } } catch(e) {}
+  a.play().catch(() => {}); a.addEventListener('ended', () => endF1(true), { once: true });
+  audio.mute(true); track('show_debut', activeDay);
+  $('f1Start').classList.add('gone'); cancelAnimationFrame(F1.raf); F1.prev = performance.now(); F1.raf = requestAnimationFrame(f1Frame);
+};
+function f1Frame(now){
+  if (!F1.on) return;
+  const dt = Math.min(.05, (now - F1.prev) / 1000); F1.prev = now;
+  const a = F1.el, c = F1.cfg, ct = a.currentTime;
+  if (ct !== F1.lastCT){ F1.lastCT = ct; F1.est = ct; } else if (!a.paused && a.readyState >= 3) F1.est += dt;
+  const t = F1.est, B = 60 / c.bpm, D = c.drop;
+  const stage = $('f1Stage');
+  if (t < D){
+    /* montée : phrases, feux, tremblement qui grandit */
+    while (F1.sayI < c.phrases.length && t >= c.phrases[F1.sayI][0]){ $('f1Say').innerHTML = `<span class="in">${c.phrases[F1.sayI][1]}</span>`; F1.sayI++; }
+    const lit = Math.max(0, Math.min(5, Math.floor((t - (D - 12 * B)) / (2 * B)) + 1));
+    if (lit !== F1.lit){ F1.lit = lit; [...$('f1Gantry').children].forEach((u, i) => u.classList.toggle('on', i < lit)); }
+    const p = Math.max(0, Math.min(1, t / D)); f1El.style.setProperty('--p', (p * p).toFixed(3));
+    const bph = ((t - D) / B % 1 + 1) % 1, pulse = Math.exp(-bph * 5) * p;
+    const amp = REDUCED ? 0 : Math.pow(p, 3) * 9 + pulse * 3;
+    stage.style.transform = `translate(${((Math.random() - .5) * amp).toFixed(1)}px, ${((Math.random() - .5) * amp).toFixed(1)}px) scale(${(1 + p * .06 + pulse * .01).toFixed(4)})`;
+  } else {
+    if (!F1.dropped){
+      F1.dropped = true; f1El.classList.add('dropped'); [...$('f1Gantry').children].forEach(u => u.classList.remove('on'));
+      gsap.fromTo('#f1Flash', { opacity: REDUCED ? .3 : 1 }, { opacity: 0, duration: .7, ease: 'power2.out' });
+      gsap.fromTo('#f1Max', { xPercent: -50, x: 0, opacity: 0, scale: 3.4, filter: 'blur(14px)' }, { xPercent: -50, opacity: 1, scale: 1, filter: 'blur(0px)', duration: .45, ease: 'expo.out', onComplete: () => gsap.set('#f1Max', { clearProps: 'transform' }) });
+      for (let i = 0; i < 40; i++) setTimeout(emojiF1, i * 25);
+    }
+    const b = (t - D) / B, bi = Math.floor(b), ph = b - bi, k = Math.exp(-ph * 6);
+    if (bi !== F1.beat){ F1.beat = bi; if (bi % 4 === 0 && !F1.final) wordF1(); if (bi % 8 === 4 && !REDUCED) gsap.fromTo('#f1Flash', { opacity: .25 }, { opacity: 0, duration: .3 }); if (F1.final && bi % 2 === 0) kissF1(); }
+    f1El.style.setProperty('--k', k.toFixed(3));
+    const fin = t >= c.fin;
+    if (fin && !F1.final){ F1.final = true; f1El.classList.add('final'); for (let i = 0; i < 14; i++) setTimeout(kissF1, i * 90); audio.chime(); }
+    const sc = (fin ? .86 : 1) * (1 + .05 * k), rot = (REDUCED ? 0 : 2.2 * Math.sin(Math.PI * b)), ty = -14 * k - (fin ? innerHeight * .04 : 0);
+    if (!gsap.isTweening('#f1Max')) $('f1Max').style.transform = `translateX(-50%) translateY(${ty.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+    const amp = REDUCED ? 0 : 7 * k;
+    stage.style.transform = `translate(${((Math.random() - .5) * amp).toFixed(1)}px, ${((Math.random() - .5) * amp).toFixed(1)}px) scale(${(1 + .015 * k).toFixed(4)})`;
+  }
+  F1.raf = requestAnimationFrame(f1Frame);
+}
+function wordF1(){
+  const list = F1.cfg.mots || []; if (!list.length) return;
+  const w = document.createElement('span'); w.className = 'word'; w.textContent = list[(F1.wi = (F1.wi || 0) + 1) % list.length];
+  w.style.left = (22 + Math.random() * 56) + '%'; w.style.top = (18 + Math.random() * 50) + '%';
+  w.style.setProperty('--h', [28, 220, 355, 45][Math.random() * 4 | 0]); w.style.setProperty('--r', ((Math.random() - .5) * 18).toFixed(1) + 'deg');
+  $('f1Words').appendChild(w); setTimeout(() => w.remove(), 1800);
+}
+function emojiF1(){
+  const e = document.createElement('span'); e.className = 'emoji'; e.textContent = ['🏁', '🏆', '🧡', '🏎️', '🍾', '⚡'][Math.random() * 6 | 0];
+  e.style.left = (2 + Math.random() * 94) + '%'; e.style.setProperty('--r', ((Math.random() - .5) * 720 | 0) + 'deg'); e.style.animationDuration = (1.8 + Math.random() * 1.4) + 's';
+  $('f1Words').appendChild(e); setTimeout(() => e.remove(), 3400);
+}
+function kissF1(){
+  const e = document.createElement('span'); e.className = 'kiss'; e.textContent = ['😘', '💋', '❤️', '💕'][Math.random() * 4 | 0];
+  e.style.left = (5 + Math.random() * 90) + '%'; e.style.setProperty('--r', ((Math.random() - .5) * 60 | 0) + 'deg');
+  $('f1Words').appendChild(e); setTimeout(() => e.remove(), 3600);
+}
+function endF1(natural){
+  if (!F1.on) return; F1.on = false; cancelAnimationFrame(F1.raf);
+  track(natural ? 'show_fin' : 'show_stop', activeDay);
+  const a = F1.el;
+  if (a){ if (F1.gain && audio.ctx){ F1.gain.gain.setTargetAtTime(0, audio.ctx.currentTime, .25); setTimeout(() => a.pause(), 1200); } else a.pause(); }
+  if (audio.on) audio.mute(false);
+  f1El.classList.remove('on'); setTimeout(() => { f1El.hidden = true; $('f1Words').innerHTML = ''; }, 700);
+  returnHome();
+}
+$('f1Close').onclick = () => endF1(true);
+$('f1Stop').onclick = () => endF1(false);
 
 /* =====================================================================
    LE SHOW — musique, affiche qui danse, maison qui danse

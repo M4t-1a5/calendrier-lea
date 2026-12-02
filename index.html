@@ -1561,6 +1561,7 @@ const SUIVI = { url: 'https://xxlheocrcbldjgbwyfqg.supabase.co', cle: 'sb_publis
 let estMoi = false;
 try {
   if (location.hash === '#moi'){ localStorage.setItem('lea-avent-moi', '1'); history.replaceState(null, '', location.pathname + location.search); }
+  if (location.hash === '#pasmoi'){ localStorage.removeItem('lea-avent-moi'); history.replaceState(null, '', location.pathname + location.search); }
   estMoi = localStorage.getItem('lea-avent-moi') === '1';
 } catch(e) {}
 const APPAREIL = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'iPhone' : /Android/i.test(navigator.userAgent) ? 'Android' : 'ordinateur';
@@ -2718,6 +2719,7 @@ async function boot(){
 }
 $('enter').onclick = () => {
   track('visite', 0);
+  if (!TEST && estMoi) setTimeout(() => toast('👋 Appareil reconnu comme le tien : rien n’est envoyé au suivi.', 5000), 1200);
   if (audio.on) audio.play();
   $('intro').classList.add('gone');
   const home = homePos(new THREE.Vector3());

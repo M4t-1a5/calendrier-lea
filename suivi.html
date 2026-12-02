@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Suivi du calendrier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,600&family=Manrope:wght@400;600;700&display=swap">
+<style>
+/* Page privée : nuit d'hiver sobre, une colonne, l'état des 24 cases d'abord, l'activité ensuite. */
+:root{
+  --night:#0a0e24; --panel:#141a3a; --line:rgba(255,255,255,.1); --ink:#f1eee8; --muted:#a9b1d8;
+  --gold:#f2c76e; --holly:#e0566b; --pine:#3fb58a; --sky:#7aa8ff;
+  --display:"Cormorant Garamond", Georgia, serif; --ui:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html{background:var(--night)}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%, #1d2656 0%, var(--night) 60%) fixed;color:var(--ink);font:15px/1.5 var(--ui);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:calc(env(safe-area-inset-top, 0px) + 28px) calc(env(safe-area-inset-bottom, 0px) + 40px);}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1{font-family:var(--display);font-size:clamp(34px,6vw,46px);line-height:1;margin:0;text-wrap:balance}
+h1 em{color:var(--gold);font-style:italic}
+h2{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;font-weight:700}
+.sub{color:var(--muted);margin:6px 0 0}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 200px;min-width:0;font:inherit;color:var(--ink);background:#0c1130;border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+button{font:inherit;font-weight:600;color:#1a1020;background:var(--gold);border:none;border-radius:12px;padding:11px 16px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.msg{font-size:13px;margin-top:10px;color:var(--muted)}
+.msg.err{color:var(--holly)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:#0c1130;border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-family:var(--display);font-size:32px;line-height:1;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.case{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:#0c1130;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-family:var(--display);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;position:relative;min-width:0}
+.case small{font-family:var(--ui);font-size:10px;font-weight:600;color:var(--muted)}
+.case.open{background:linear-gradient(160deg,rgba(63,181,138,.35),rgba(63,181,138,.12));border-color:rgba(63,181,138,.6)}
+.case.open small{color:#bff0dc}
+.case.waiting{border-color:var(--gold);box-shadow:0 0 0 2px rgba(242,199,110,.25)}
+.case.waiting small{color:var(--gold)}
+.case.future{opacity:.4}
+.case i{position:absolute;top:4px;right:6px;font-style:normal;font-size:11px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.feed li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
+.feed li:first-child{border-top:none}
+.feed .t{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.feed .d{font-size:12px;color:var(--muted)}
+.empty{color:var(--muted);font-size:14px}
+code{font-size:13px;background:#0c1130;border:1px solid var(--line);border-radius:8px;padding:3px 7px;word-break:break-all}
+ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+a{color:var(--sky)}
+[hidden]{display:none!important}
+@media (max-width:480px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.stats{grid-template-columns:1fr 1fr 1fr}.stat b{font-size:26px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Suivi du calendrier de <em>Léa</em></h1>
+    <p class="sub">Page privée : rien ne s'affiche sans ton mot de passe.</p>
+  </header>
+
+  <section id="login">
+    <h2>Mot de passe</h2>
+    <form id="form" class="row" autocomplete="on">
+      <input id="cle" type="password" autocomplete="current-password" placeholder="Ton mot de passe de suivi" aria-label="Mot de passe de suivi">
+      <button type="submit">Voir le suivi</button>
+    </form>
+    <p class="msg" id="loginMsg">Il sera mémorisé sur cet appareil.</p>
+  </section>
+
+  <div id="app" hidden style="display:flex;flex-direction:column;gap:22px">
+    <section>
+      <h2>En bref</h2>
+      <div class="stats">
+        <div class="stat"><b id="sOpen">0</b><span>cases ouvertes</span></div>
+        <div class="stat"><b id="sLast">–</b><span>dernière visite</span></div>
+        <div class="stat"><b id="sVisits">0</b><span>visites</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Les 24 cases</h2>
+      <div class="grid" id="grid"></div>
+      <div class="legend"><span style="--c:#3fb58a">ouverte par Léa</span><span style="--c:#f2c76e">disponible, pas encore ouverte</span><span style="--c:#2a3160">pas encore le jour</span></div>
+    </section>
+
+    <section>
+      <h2>Activité récente</h2>
+      <ul class="feed" id="feed"></ul>
+      <div class="row" style="margin-top:12px"><button class="ghost" id="refresh" type="button">Actualiser</button><button class="ghost" id="logout" type="button">Oublier le mot de passe</button></div>
+      <p class="msg" id="appMsg"></p>
+    </section>
+  </div>
+
+  <section>
+    <h2>Notifications sur ton téléphone</h2>
+    <ol>
+      <li>Installe l'app gratuite <b>ntfy</b> (<a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a> · <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android</a>).</li>
+      <li>Appuie sur <b>+</b> et abonne-toi au sujet <code id="topic">cal-lea-ksxs2gsthao4s54x</code> <button class="ghost" id="copy" type="button" style="padding:5px 10px;font-size:12px">Copier</button></li>
+      <li>Teste : <button class="ghost" id="testNotif" type="button" style="padding:7px 12px;font-size:13px">Envoyer une notification test</button></li>
+    </ol>
+    <p class="msg" id="notifMsg">Tu seras prévenu quand Léa arrive sur le calendrier, ouvre une case, essuie la buée ou finit le show.</p>
+  </section>
+
+  <section>
+    <h2>Cet appareil</h2>
+    <p class="msg" id="moiMsg" style="margin-top:0"></p>
+  </section>
+</main>
+
+<script>
+const SUIVI = { url: 'https://xxlheocrcbldjgbwyfqg.supabase.co', cle: 'sb_publishable__Z0UXxUQzQBNdbS_CrPeMA_E9pkyHJS', ntfy: 'cal-lea-ksxs2gsthao4s54x' };
+const YEAR = 2026;
+const $ = (id) => document.getElementById(id);
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch(e) {} }, del(k){ try { localStorage.removeItem(k); } catch(e) {} } };
+
+/* ouvrir cette page marque l'appareil comme le tien : tes visites ne sont pas comptées */
+store.set('lea-avent-moi', '1');
+$('moiMsg').textContent = 'Cet appareil est reconnu comme le tien : tes visites sur le calendrier ne sont ni comptées ni notifiées. Ouvre cette page une fois sur chacun de tes appareils.';
+
+const LABEL = {
+  visite: ['👀', 'est arrivée sur le calendrier'],
+  ouverture: ['💌', 'a ouvert la case'],
+  revu: ['🔁', 'a revu la case'],
+  buee: ['🚿', 'a essuyé la buée de la case'],
+  show_debut: ['🪩', 'a lancé le show de la case'],
+  show_fin: ['💃', 'a regardé tout le show de la case'],
+  show_stop: ['🛑', 'a arrêté le show de la case'],
+};
+const fmtTime = (d) => d.toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const fmtShort = (d) => d.toLocaleString('fr-FR', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+function ago(d){
+  const s = (Date.now() - d) / 1000;
+  if (s < 60) return "à l'instant"; if (s < 3600) return `il y a ${Math.floor(s / 60)} min`;
+  if (s < 86400) return `il y a ${Math.floor(s / 3600)} h`; return `il y a ${Math.floor(s / 86400)} j`;
+}
+function today(){ const n = new Date(); if (n.getFullYear() < YEAR || n.getMonth() < 11) return 0; if (n.getFullYear() > YEAR) return 25; return Math.min(25, n.getDate()); }
+
+async function load(){
+  const cle = store.get('lea-suivi-cle'); if (!cle) return;
+  $('appMsg').textContent = 'Chargement…';
+  try {
+    const r = await fetch(SUIVI.url + '/rest/v1/rpc/suivi', { method: 'POST', headers: { apikey: SUIVI.cle, 'Content-Type': 'application/json' }, body: JSON.stringify({ cle }) });
+    if (!r.ok){
+      if (r.status === 401 || r.status === 403 || r.status === 400){ store.del('lea-suivi-cle'); showLogin('Mot de passe incorrect. Réessaie.'); return; }
+      throw new Error('HTTP ' + r.status);
+    }
+    render(await r.json());
+    $('login').hidden = true; $('app').hidden = false;
+    $('appMsg').textContent = 'Mis à jour à ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ' · actualisation automatique toutes les 30 s';
+  } catch(e) {
+    $('appMsg').textContent = 'Impossible de joindre la base de suivi pour le moment (' + e.message + '). Réessaie dans un instant.';
+    $('login').hidden = true; $('app').hidden = false;
+  }
+}
+function showLogin(msg){ $('app').hidden = true; $('login').hidden = false; $('loginMsg').textContent = msg; $('loginMsg').classList.add('err'); }
+
+function render(rows){
+  const ev = rows.map(r => ({ ...r, d: new Date(r.created_at) }));
+  const perDay = {};
+  for (const e of ev){ if (!e.jour) continue; (perDay[e.jour] ||= []).push(e); }
+  const opened = Object.keys(perDay).filter(k => perDay[k].some(e => e.evenement === 'ouverture' || e.evenement === 'revu')).length;
+  const visits = ev.filter(e => e.evenement === 'visite');
+  $('sOpen').textContent = opened;
+  $('sVisits').textContent = visits.length;
+  $('sLast').textContent = ev.length ? ago(ev[0].d).replace('il y a ', '') : '–';
+  const g = $('grid'); g.innerHTML = ''; const t = today();
+  for (let i = 1; i <= 24; i++){
+    const list = (perDay[i] || []).slice().sort((a, b) => a.d - b.d);
+    const first = list.find(e => e.evenement === 'ouverture') || list.find(e => e.evenement === 'revu');
+    const el = document.createElement('div'); el.className = 'case';
+    let badge = '';
+    if (list.some(e => e.evenement === 'show_fin')) badge = '💃'; else if (list.some(e => e.evenement === 'buee')) badge = '🚿';
+    if (first){ el.classList.add('open'); el.innerHTML = `${i}<small>${first.d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} ${first.d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</small>${badge ? `<i>${badge}</i>` : ''}`;
+      const revus = list.filter(e => e.evenement === 'revu').length; el.title = `Ouverte ${fmtTime(first.d)}${revus ? ` · revue ${revus} fois` : ''}`; }
+    else if (i <= t){ el.classList.add('waiting'); el.innerHTML = `${i}<small>à ouvrir</small>`; }
+    else { el.classList.add('future'); el.innerHTML = `${i}<small>${i} déc.</small>`; }
+    g.appendChild(el);
+  }
+  const f = $('feed'); f.innerHTML = '';
+  if (!ev.length){ f.innerHTML = '<li class="empty" style="display:block">Rien pour l’instant. Dès que Léa ouvrira le calendrier, ça apparaîtra ici.</li>'; return; }
+  for (const e of ev.slice(0, 60)){
+    const [icon, txt] = LABEL[e.evenement] || ['•', e.evenement];
+    const li = document.createElement('li');
+    li.innerHTML = `<span>${icon}</span><span>Léa ${txt}${e.jour ? ' <b>' + e.jour + '</b>' : ''}<br><span class="d">${e.appareil || ''}</span></span><span class="t" title="${fmtTime(e.d)}">${fmtShort(e.d)}<br>${ago(e.d)}</span>`;
+    f.appendChild(li);
+  }
+}
+
+$('form').addEventListener('submit', (e) => { e.preventDefault(); const v = $('cle').value.trim(); if (!v) return; store.set('lea-suivi-cle', v); $('loginMsg').classList.remove('err'); load(); });
+$('refresh').onclick = load;
+$('logout').onclick = () => { store.del('lea-suivi-cle'); $('cle').value = ''; showLogin('Mot de passe oublié sur cet appareil.'); $('loginMsg').classList.remove('err'); };
+$('copy').onclick = () => { navigator.clipboard?.writeText(SUIVI.ntfy).then(() => { $('copy').textContent = 'Copié'; }, () => {}); };
+$('testNotif').onclick = async () => {
+  $('notifMsg').textContent = 'Envoi…';
+  try {
+    const r = await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic: SUIVI.ntfy, title: '🔔 Test du calendrier', message: 'Les notifications fonctionnent. Tu seras prévenu quand Léa ouvre une case.', priority: 3 }) });
+    $('notifMsg').textContent = r.ok ? 'Notification envoyée. Tu devrais la recevoir dans quelques secondes.' : 'Le service de notification a répondu une erreur (' + r.status + ').';
+  } catch(e) { $('notifMsg').textContent = 'Impossible de joindre le service de notification. Vérifie ta connexion.'; }
+};
+if (store.get('lea-suivi-cle')) load();
+setInterval(() => { if (!$('app').hidden) load(); }, 30000);
+</script>
+</body>
+</html>

@@ -1215,6 +1215,38 @@ $('musicBtn').onclick = () => {
 };
 
 
+
+/* ---------------- Suivi : historique + notification (vraie page uniquement) ---------------- */
+const SUIVI = { url: 'https://xxlheocrcbldjgbwyfqg.supabase.co', cle: 'sb_publishable__Z0UXxUQzQBNdbS_CrPeMA_E9pkyHJS', ntfy: 'cal-lea-ksxs2gsthao4s54x' };
+let estMoi = false;
+try {
+  if (location.hash === '#moi'){ localStorage.setItem('lea-avent-moi', '1'); history.replaceState(null, '', location.pathname + location.search); }
+  estMoi = localStorage.getItem('lea-avent-moi') === '1';
+} catch(e) {}
+const APPAREIL = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'iPhone' : /Android/i.test(navigator.userAgent) ? 'Android' : 'ordinateur';
+const NOTIF = {
+  visite: () => ['👀 Léa est sur le calendrier', 'Elle vient d’entrer dans la maison.', 3],
+  ouverture: (d) => [`💌 Léa a ouvert la case ${d}`, 'Première ouverture de cette case.', 4],
+  buee: (d) => ['🚿 Buée essuyée…', `Elle a découvert la photo surprise de la case ${d} 😳`, 4],
+  show_fin: () => ['💃 Show terminé', 'Elle a regardé le show jusqu’au bout !', 3],
+  show_stop: () => ['🛑 Show arrêté', 'Elle a coupé le show avant la fin.', 3],
+};
+function track(evenement, jour = 0){
+  if (TEST || estMoi) return;
+  try {
+    fetch(SUIVI.url + '/rest/v1/ouvertures', { method: 'POST', keepalive: true,
+      headers: { apikey: SUIVI.cle, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ jour, evenement, appareil: APPAREIL }) }).catch(() => {});
+    if (evenement === 'visite'){
+      const last = +(sessionStorage.getItem('lea-avent-vu') || 0);
+      if (Date.now() - last < 20 * 60e3) return;
+      sessionStorage.setItem('lea-avent-vu', Date.now());
+    }
+    const n = NOTIF[evenement]?.(jour);
+    if (n) fetch('https://ntfy.sh/', { method: 'POST', keepalive: true, body: JSON.stringify({ topic: SUIVI.ntfy, title: n[0], message: n[1], priority: n[2] }) }).catch(() => {});
+  } catch(e) {}
+}
+
 /* ---------------- Barre de test ---------------- */
 if (TEST){
   const tb = $('testbar'), sel = $('tbDay');
@@ -1273,6 +1305,7 @@ function zoomFor(c){
   return Math.max(h / (2 * t * .42), w / (2 * t * aspect * .5));
 }
 function openCase(c){
+  track(opened.has(c.day) ? 'revu' : 'ouverture', c.day);
   busy = true; activeDay = c.day; ctrl.enabled = false; hud.classList.add('dim'); tip.classList.remove('on'); toggleDrawer(false);
   const wasOpen = c.open; const d = zoomFor(c);
   const camTo = new THREE.Vector3(c.center.x + d * .18, c.center.y + d * .06, c.center.z + d);
@@ -1540,7 +1573,7 @@ async function showFog(day, content){
   clearTimeout(F.skipT); $('fogSkip').classList.remove('on'); F.skipT = setTimeout(() => $('fogSkip').classList.add('on'), 15000);
 }
 function finishFog(){
-  if (F.done) return; F.done = true; F.down = false;
+  if (F.done) return; track('buee', activeDay); F.done = true; F.down = false;
   fogEl.classList.add('done'); $('fogHint').classList.add('off'); clearTimeout(F.skipT);
   audio.wipe(0); setTimeout(() => audio.stopWipe(), 400); audio.chime();
   gsap.to(F, { fade: 1, duration: REDUCED ? .3 : 1.8, ease: 'power2.inOut' });
@@ -1818,6 +1851,7 @@ function spawnWord(){
   $('words').appendChild(w); setTimeout(() => w.remove(), 1800);
 }
 function startParty(){
+  track('show_debut', activeDay);
   const cfg = F.content.fete; party.cfg = cfg; party.bpm = cfg.bpm || 120; party.t0 = cfg.premierTemps || 0;
   audio.init();
   const a = new Audio(cfg.musique); a.preload = 'auto'; a.setAttribute('playsinline', ''); party.el = a;
@@ -1853,7 +1887,7 @@ function startParty(){
   $('partyStop').focus({ preventScroll: true });
 }
 function endParty(){
-  if (!party.on) return; party.on = false; party.camReady = false;
+  if (!party.on) return; track(party.el?.ended ? 'show_fin' : 'show_stop', activeDay); party.on = false; party.camReady = false;
   const a = party.el;
   if (party.gain && audio.ctx){ party.gain.gain.setTargetAtTime(0, audio.ctx.currentTime, .35); setTimeout(() => a.pause(), 1600); } else a.pause();
   partyEl.classList.remove('on'); setTimeout(() => { partyEl.hidden = true; $('words').innerHTML = ''; }, 1000);
@@ -2070,6 +2104,7 @@ async function boot(){
   const btn = $('enter'); btn.disabled = false; $('enterLabel').textContent = 'Entrer dans la maison';
 }
 $('enter').onclick = () => {
+  track('visite', 0);
   if (audio.on) audio.play();
   $('intro').classList.add('gone');
   const home = homePos(new THREE.Vector3());

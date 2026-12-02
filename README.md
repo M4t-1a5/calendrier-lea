@@ -53,3 +53,13 @@ Chaque `git push` sur `main` met à jour le site GitHub Pages en une minute envi
   }
 }
 ```
+
+## Suivi des ouvertures
+
+- Sur la vraie page uniquement, chaque visite / ouverture de case / buée essuyée / show est enregistré
+  dans le projet Supabase « calendrier-lea » (jour, type d'événement, heure, type d'appareil — rien d'autre)
+  et une notification est envoyée via ntfy (sujet indiqué dans `suivi.html`).
+- Tableau de bord : `suivi.html` (mot de passe requis, il n'est pas dans le code).
+- Ouvrir `suivi.html` (ou la vraie page avec `#moi`) sur un appareil le marque comme le tien : tes visites ne comptent pas.
+- Pour tout supprimer à la fin : Supabase → projet « calendrier-lea » → Project Settings → General → Delete project.
+  Le calendrier continue de fonctionner sans (les envois échouent en silence).

@@ -270,7 +270,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
 .chap.in .chap-num{opacity:.55;transform:translate(-50%,-50%) scale(1.04);}
 .chap-dot{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#0a0e26;border:2px solid rgba(255,255,255,.25);transition:all .6s cubic-bezier(.2,1.6,.3,1);z-index:2;}
 .chap.in .chap-dot{background:var(--accent);border-color:#fff;transform:scale(1.25);box-shadow:0 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent), 0 0 24px var(--accent);}
-.chap-photo{margin:0;justify-self:end;width:min(100%, 440px);background:#fff;padding:12px 12px 52px;position:relative;box-shadow:0 30px 70px -20px rgba(0,0,0,.8), 0 0 0 1px rgba(0,0,0,.05);
+.chap-photo{margin:0;justify-self:end;width:min(100%, 440px, calc(66vh * var(--ar, .75) + 24px));background:#fff;padding:12px 12px 52px;position:relative;box-shadow:0 30px 70px -20px rgba(0,0,0,.8), 0 0 0 1px rgba(0,0,0,.05);
   transform:translateY(120px) rotate(calc(var(--rot) * 4)) scale(.86);opacity:0;transition:transform 1.3s cubic-bezier(.16,1,.3,1), opacity .9s ease;}
 .chap.flip .chap-photo{justify-self:start;}
 .chap.in .chap-photo{transform:rotate(var(--rot));opacity:1;}
@@ -299,7 +299,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
 .together-n{font-family:var(--display);font-weight:700;font-size:clamp(90px,16vw,170px);line-height:.9;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff6da,var(--gold) 55%,#a8742a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 10px 40px rgba(242,199,110,.35));}
 .together-l{font-size:12px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--snow);}
 .together-d{font-family:var(--display);font-style:italic;font-size:clamp(18px,2.2vw,22px);color:var(--frost);margin-top:6px;}
-.story-end h2{font-family:var(--script);font-weight:400;font-size:clamp(80px,14vw,170px);line-height:1;margin:0;color:var(--gold);opacity:0;transform:translateY(30px);transition:opacity 1.4s, transform 1.6s cubic-bezier(.16,1,.3,1);}
+.story-end h2{font-family:var(--script);font-weight:400;font-size:clamp(54px,8vw,96px);line-height:1;margin:0;color:var(--gold);opacity:0;transform:translateY(30px);transition:opacity 1.4s, transform 1.6s cubic-bezier(.16,1,.3,1);}
 .story-end p{font-family:var(--display);font-style:italic;font-size:clamp(24px,3vw,32px);color:var(--snow);white-space:pre-line;margin:0;max-width:26ch;opacity:0;transition:opacity 1.4s .5s;}
 .story-end .story-close-big{opacity:0;transition:opacity 1s 1.2s;}
 .story-end.in h2,.story-end.in p,.story-end.in .story-close-big{opacity:1;transform:none;}
@@ -320,6 +320,25 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
   .story-line{left:18px}
 }
 @media (prefers-reduced-motion: reduce){ .story-scroll{scroll-behavior:auto} .chap-photo,.chap-text > *,.chap-photo img{transition:none !important} }
+
+
+.sc{position:absolute;top:calc(env(safe-area-inset-top, 0px) + 14px);left:50%;transform:translate(-50%,-20px);z-index:3;display:flex;flex-direction:column;align-items:center;pointer-events:none;
+  opacity:0;transition:opacity .8s, transform .8s cubic-bezier(.16,1,.3,1);text-shadow:0 2px 20px rgba(0,0,0,.6);}
+.sc.on{opacity:1;transform:translate(-50%,0);}
+.sc-n{font-family:var(--display);font-weight:700;font-size:clamp(40px,6vw,64px);line-height:.9;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff6da,var(--gold) 60%,#b9832f);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.sc-l{font-size:10px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--snow);margin-top:3px;}
+.sc-plus{position:absolute;left:100%;top:4px;margin-left:10px;white-space:nowrap;font-weight:700;font-size:15px;color:var(--gold);opacity:0;}
+.sc-plus.pop{animation:plus 1.8s ease-out forwards;}
+@keyframes plus{0%{opacity:0;transform:translateY(10px) scale(.7)}15%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.together{gap:6px !important;}
+.together-n{font-size:clamp(130px,26vw,280px) !important;animation:none;}
+.story-end.in .together-n{animation:beat 1.6s ease-in-out 3.2s infinite;}
+@keyframes beat{0%,100%{transform:scale(1);filter:drop-shadow(0 10px 40px rgba(242,199,110,.35))}14%{transform:scale(1.07);filter:drop-shadow(0 10px 70px rgba(255,190,90,.85))}28%{transform:scale(1)}42%{transform:scale(1.05)}}
+.together-l{font-size:clamp(14px,2vw,18px) !important;letter-spacing:.4em !important;}
+.together-b{font-family:var(--display);font-style:italic;font-size:clamp(20px,2.6vw,26px);color:var(--snow);opacity:0;transition:opacity 1s 2.8s;}
+.story-end.in .together-b{opacity:1;}
+.heart-fly{position:absolute;left:50%;top:38%;font-size:22px;pointer-events:none;z-index:0;animation:hfly 2.6s cubic-bezier(.2,.8,.3,1) forwards;}
+@keyframes hfly{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}12%{opacity:1}100%{transform:translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.2) rotate(var(--r));opacity:0}}
 
 /* ---------- Barre de test (jamais sur la vraie page) ---------- */
 .testbar{position:fixed;z-index:13;left:50%;top:calc(env(safe-area-inset-top, 0px) + 12px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
@@ -438,12 +457,13 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
     <div class="story-line" aria-hidden="true"><div class="story-fill" id="storyFill"></div></div>
     <div id="storyChapters"></div>
     <footer class="story-end" id="storyEnd">
-      <div class="together" id="together" hidden><span class="together-n" id="togetherN">0</span><span class="together-l">jours ensemble</span><span class="together-d" id="togetherD"></span></div>
+      <div class="together" id="together" hidden><span class="together-n" id="togetherN">0</span><span class="together-l">jours ensemble</span><span class="together-d" id="togetherD"></span><span class="together-b" id="togetherB"></span></div>
       <h2 id="storyEndTitle"></h2>
       <p id="storyEndMsg"></p>
       <button class="story-play story-close-big" id="storyCloseBig" type="button">Refermer la case</button>
     </footer>
   </div>
+  <div class="sc" id="sc" aria-live="polite"><span class="sc-n" id="scN">0</span><span class="sc-l">jours ensemble</span><span class="sc-plus" id="scPlus"></span></div>
   <div class="story-ui">
     <span class="story-count" id="storyCount" aria-live="polite"></span>
     <div class="story-btns"><button class="story-btn" id="storyAuto" type="button">▶ Lecture</button><button class="story-btn light" id="storyClose" type="button">Refermer</button></div>
@@ -520,15 +540,15 @@ const CALENDRIER = {
       intro: "Neuf moments, dans l'ordre.\nCeux que je ne veux jamais oublier.",
       depuis: '2025-06-03',
       episodes: [
-        { photo: 'photos/jour3-01.jpg', w: 1024, h: 768, titre: 'Il Vaporetto', date: 'Le tout début', annee: 2025, couleur: '#e0564a' },
-        { photo: 'photos/jour3-02.jpg', w: 768, h: 1024, titre: 'Le bal de promo', date: '19 juin 2025', annee: 2025, couleur: '#5b86ff' },
-        { photo: 'photos/jour3-03.jpg', w: 768, h: 1024, titre: 'La remise des diplômes', date: '21 novembre 2025', annee: 2025, couleur: '#e8c36a' },
-        { photo: 'photos/jour3-04.jpg', w: 768, h: 1024, titre: 'Deauville', date: '21 décembre 2025', annee: 2025, couleur: '#6fb7d6' },
-        { photo: 'photos/jour3-05.jpg', w: 768, h: 1024, titre: 'Honfleur', date: '28 avril 2026', annee: 2026, couleur: '#f08a5d' },
-        { photo: 'photos/jour3-06.jpg', w: 768, h: 1024, titre: 'À vélo', date: '2 juillet 2026', annee: 2026, couleur: '#5cbf6a' },
-        { photo: 'photos/jour3-07.jpg', w: 768, h: 1024, titre: 'Ton baiser', date: '4 juillet 2026', annee: 2026, couleur: '#ff6b9a' },
-        { photo: 'photos/jour3-08.jpg', w: 768, h: 1024, titre: 'Ault', date: '27 octobre 2026', annee: 2026, couleur: '#8fd3ff' },
-        { photo: 'photos/jour3-09.jpg', w: 1024, h: 768, titre: 'La soirée pyjama', date: '31 octobre 2026', annee: 2026, couleur: '#b68cff' },
+        { photo: 'photos/jour3-01.jpg', w: 1024, h: 768, titre: 'Il Vaporetto', jourJ: '2025-06-03', date: 'Le tout début', annee: 2025, couleur: '#e0564a' },
+        { photo: 'photos/jour3-02.jpg', w: 768, h: 1024, titre: 'Le bal de promo', jourJ: '2025-06-19', date: '19 juin 2025', annee: 2025, couleur: '#5b86ff' },
+        { photo: 'photos/jour3-03.jpg', w: 768, h: 1024, titre: 'La remise des diplômes', jourJ: '2025-11-21', date: '21 novembre 2025', annee: 2025, couleur: '#e8c36a' },
+        { photo: 'photos/jour3-04.jpg', w: 768, h: 1024, titre: 'Deauville', jourJ: '2025-12-21', date: '21 décembre 2025', annee: 2025, couleur: '#6fb7d6' },
+        { photo: 'photos/jour3-05.jpg', w: 768, h: 1024, titre: 'Honfleur', jourJ: '2026-04-28', date: '28 avril 2026', annee: 2026, couleur: '#f08a5d' },
+        { photo: 'photos/jour3-06.jpg', w: 768, h: 1024, titre: 'À vélo', jourJ: '2026-07-02', date: '2 juillet 2026', annee: 2026, couleur: '#5cbf6a' },
+        { photo: 'photos/jour3-07.jpg', w: 768, h: 1024, titre: 'Ton baiser', jourJ: '2026-07-04', date: '4 juillet 2026', annee: 2026, couleur: '#ff6b9a' },
+        { photo: 'photos/jour3-08.jpg', w: 768, h: 1024, titre: 'Ault', jourJ: '2026-10-27', date: '27 octobre 2026', annee: 2026, couleur: '#8fd3ff' },
+        { photo: 'photos/jour3-09.jpg', w: 1024, h: 768, titre: 'La soirée pyjama', jourJ: '2026-10-31', date: '31 octobre 2026', annee: 2026, couleur: '#b68cff' },
       ],
       fin: { titre: 'À suivre…', message: "Et ce n'est que le début de notre histoire.\nJe t'aime fort, Léa." }
     },
@@ -1743,10 +1763,16 @@ function showStory(day, content){
   $('storyLead').textContent = content.intro || '';
   $('storyEndTitle').textContent = content.fin?.titre || 'À suivre…';
   $('storyEndMsg').textContent = content.fin?.message || '';
-  ST.jours = 0; $('together').hidden = !content.depuis;
+  ST.jours = 0; ST.cur = 0; ST.start = null; $('together').hidden = !content.depuis; $('sc').hidden = !content.depuis; $('sc').classList.remove('on'); $('scN').textContent = '0';
   if (content.depuis){
-    const [y, m, d] = content.depuis.split('-').map(Number), start = new Date(y, m - 1, d), now = new Date();
-    ST.jours = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - start) / 864e5);
+    const [y, m, d] = content.depuis.split('-').map(Number), start = new Date(y, m - 1, d), now = new Date(); ST.start = start;
+    const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    ST.jours = Math.round((today0 - start) / 864e5);
+    let yy = today0.getFullYear() - y, mm = today0.getMonth() - (m - 1), dd = today0.getDate() - d;
+    if (dd < 0){ mm--; dd += new Date(today0.getFullYear(), today0.getMonth(), 0).getDate(); }
+    if (mm < 0){ yy--; mm += 12; }
+    const parts = []; if (yy) parts.push(yy + (yy > 1 ? ' ans' : ' an')); if (mm) parts.push(mm + ' mois'); if (dd) parts.push(dd + (dd > 1 ? ' jours' : ' jour'));
+    $('togetherB').textContent = parts.length ? 'soit ' + parts.join(', ').replace(/, ([^,]*)$/, ' et $1') + ' à tes côtés' : '';
     $('togetherN').textContent = '0';
     $('togetherD').textContent = `depuis le ${d === 1 ? '1er' : d} ${MOIS[m - 1]} ${y}`;
   }
@@ -1759,7 +1785,7 @@ function showStory(day, content){
     lastYear = e.annee || lastYear;
     const c = document.createElement('section'); c.className = 'chap' + (i % 2 ? ' flip' : '');
     c.style.setProperty('--accent', e.couleur || '#f2c76e'); c.style.setProperty('--rot', ((i % 2 ? 1 : -1) * (1.5 + (i * 37 % 20) / 10)).toFixed(1) + 'deg');
-    c.dataset.i = i; c.style.setProperty('--ar', ((e.w || 768) / (e.h || 1024)).toFixed(3));
+    c.dataset.i = i; if (e.jourJ && content.depuis){ const [a, b, cc] = e.jourJ.split('-').map(Number), [y0, m0, d0] = content.depuis.split('-').map(Number); c.dataset.j = Math.max(0, Math.round((new Date(a, b - 1, cc) - new Date(y0, m0 - 1, d0)) / 864e5)); } c.style.setProperty('--ar', ((e.w || 768) / (e.h || 1024)).toFixed(3));
     c.innerHTML = `<div class="chap-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</div><span class="chap-dot" aria-hidden="true"></span>
       <figure class="chap-photo"><div class="tape"></div><div class="pic"><img alt="" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async"></div><figcaption></figcaption></figure>
       <div class="chap-text"><p class="chap-step"></p><p class="chap-date"></p><h3></h3><p class="txt"></p></div>`;
@@ -1780,9 +1806,11 @@ function showStory(day, content){
       if (t.classList.contains('chap')){
         ST.idx = +t.dataset.i; storyEl.style.setProperty('--tint', getComputedStyle(t).getPropertyValue('--accent').trim());
         $('storyCount').innerHTML = `Épisode <b>${ST.idx + 1}</b> / ${ST.chaps.length}`;
+        if (t.dataset.j != null && ST.start){ $('sc').classList.add('on'); countTo(+t.dataset.j); }
       }
-      if (t.id === 'storyEnd' && !ST.done){ ST.done = true; stopAuto();
-        if (ST.jours){ const o = { n: 0 }; gsap.to(o, { n: ST.jours, duration: REDUCED ? .2 : 2.6, ease: 'power3.out', delay: .4, onUpdate: () => { $('togetherN').textContent = Math.round(o.n); } }); } track('histoire_fin', activeDay); audio.chime(); $('storyCount').textContent = 'Fin'; }
+      if (t.id === 'storyEnd') $('sc').classList.remove('on');
+      if (t.id === 'storyEnd' && !ST.done){ ST.done = true; stopAuto(); setTimeout(heartBurst, REDUCED ? 100 : 2900);
+        if (ST.jours){ const o = { n: ST.cur }; $('togetherN').textContent = ST.cur; gsap.to(o, { n: ST.jours, duration: REDUCED ? .2 : 2.6, ease: 'power3.out', delay: .5, onUpdate: () => { $('togetherN').textContent = Math.round(o.n); } }); } track('histoire_fin', activeDay); audio.chime(); $('storyCount').textContent = 'Fin'; }
     }
   }, { root: storyScroll, threshold: .45 });
   [...wrap.children, $('storyEnd')].forEach(el => ST.io.observe(el));
@@ -1797,6 +1825,21 @@ storyScroll.addEventListener('scroll', () => {
   const p = Math.max(0, Math.min(1, (storyScroll.scrollTop - storyScroll.clientHeight * .5) / Math.max(1, max)));
   $('storyFill').style.transform = `scaleY(${p.toFixed(4)})`;
 }, { passive: true });
+function countTo(n){
+  const from = ST.cur; if (n === from) return; ST.cur = Math.max(ST.cur, n);
+  if (n > from){ const pl = $('scPlus'); pl.textContent = `+${n - from} jours`; pl.classList.remove('pop'); void pl.offsetWidth; pl.classList.add('pop'); }
+  const o = { v: from }; gsap.to(o, { v: n, duration: REDUCED ? .1 : 1.4, ease: 'power2.out', onUpdate: () => { $('scN').textContent = Math.round(o.v); } });
+}
+function heartBurst(){
+  const end = $('storyEnd');
+  for (let i = 0; i < (REDUCED ? 6 : 36); i++){
+    const h = document.createElement('span'); h.className = 'heart-fly'; h.textContent = ['❤️', '💛', '💗', '✨'][i % 4];
+    const a = Math.random() * Math.PI * 2, r = 120 + Math.random() * 260;
+    h.style.setProperty('--x', (Math.cos(a) * r).toFixed(0) + 'px'); h.style.setProperty('--y', (Math.sin(a) * r * .8).toFixed(0) + 'px'); h.style.setProperty('--r', ((Math.random() - .5) * 90).toFixed(0) + 'deg');
+    h.style.animationDelay = (Math.random() * .4).toFixed(2) + 's'; end.appendChild(h); setTimeout(() => h.remove(), 3400);
+  }
+  audio.chime();
+}
 function goChap(i){
   const target = i >= ST.chaps.length ? $('storyEnd') : ST.chaps[Math.max(0, i)];
   target?.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'center' });

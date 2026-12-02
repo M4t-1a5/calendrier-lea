@@ -294,6 +294,11 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
 .year span{font-family:var(--display);font-weight:700;font-size:clamp(110px,22vw,260px);line-height:1;background:linear-gradient(180deg,#fff6da,var(--gold) 55%,#a8742a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
   filter:drop-shadow(0 10px 40px rgba(242,199,110,.35));opacity:0;transform:scale(.6);letter-spacing:-.02em;transition:opacity 1s ease, transform 1.4s cubic-bezier(.16,1,.3,1);font-variant-numeric:tabular-nums;}
 .year.in span{opacity:1;transform:none;}
+.together{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:8px;opacity:0;transform:scale(.85);transition:opacity 1s, transform 1.4s cubic-bezier(.16,1,.3,1);}
+.story-end.in .together{opacity:1;transform:none;}
+.together-n{font-family:var(--display);font-weight:700;font-size:clamp(90px,16vw,170px);line-height:.9;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff6da,var(--gold) 55%,#a8742a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 10px 40px rgba(242,199,110,.35));}
+.together-l{font-size:12px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--snow);}
+.together-d{font-family:var(--display);font-style:italic;font-size:clamp(18px,2.2vw,22px);color:var(--frost);margin-top:6px;}
 .story-end h2{font-family:var(--script);font-weight:400;font-size:clamp(80px,14vw,170px);line-height:1;margin:0;color:var(--gold);opacity:0;transform:translateY(30px);transition:opacity 1.4s, transform 1.6s cubic-bezier(.16,1,.3,1);}
 .story-end p{font-family:var(--display);font-style:italic;font-size:clamp(24px,3vw,32px);color:var(--snow);white-space:pre-line;margin:0;max-width:26ch;opacity:0;transition:opacity 1.4s .5s;}
 .story-end .story-close-big{opacity:0;transition:opacity 1s 1.2s;}
@@ -433,6 +438,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
     <div class="story-line" aria-hidden="true"><div class="story-fill" id="storyFill"></div></div>
     <div id="storyChapters"></div>
     <footer class="story-end" id="storyEnd">
+      <div class="together" id="together" hidden><span class="together-n" id="togetherN">0</span><span class="together-l">jours ensemble</span><span class="together-d" id="togetherD"></span></div>
       <h2 id="storyEndTitle"></h2>
       <p id="storyEndMsg"></p>
       <button class="story-play story-close-big" id="storyCloseBig" type="button">Refermer la case</button>
@@ -512,25 +518,17 @@ const CALENDRIER = {
       type: 'histoire',
       titre: 'Notre <em>histoire</em>',
       intro: "Neuf moments, dans l'ordre.\nCeux que je ne veux jamais oublier.",
+      depuis: '2025-06-03',
       episodes: [
-        { photo: 'photos/jour3-01.jpg', w: 1024, h: 768, titre: 'Il Vaporetto', date: 'Le tout début', annee: 2025, couleur: '#e0564a',
-          texte: "Notre premier date, dans un petit resto italien.\nLe début de tout." },
-        { photo: 'photos/jour3-02.jpg', w: 768, h: 1024, titre: 'Le bal de promo', date: '19 juin 2025', annee: 2025, couleur: '#5b86ff',
-          texte: "Toi dans ta robe bleue, moi avec mon nœud papillon assorti.\nLa plus belle de la soirée." },
-        { photo: 'photos/jour3-03.jpg', w: 768, h: 1024, titre: 'La remise des diplômes', date: '21 novembre 2025', annee: 2025, couleur: '#e8c36a',
-          texte: "Le bac en poche, côte à côte.\nDiplômés le même jour." },
-        { photo: 'photos/jour3-04.jpg', w: 768, h: 1024, titre: 'Deauville', date: '21 décembre 2025', annee: 2025, couleur: '#6fb7d6',
-          texte: "Notre premier voyage, rien que tous les deux." },
-        { photo: 'photos/jour3-05.jpg', w: 768, h: 1024, titre: 'Honfleur', date: '28 avril 2026', annee: 2026, couleur: '#f08a5d',
-          texte: "Une nouvelle escapade en Normandie,\net encore plus de souvenirs." },
-        { photo: 'photos/jour3-06.jpg', w: 768, h: 1024, titre: 'À vélo', date: '2 juillet 2026', annee: 2026, couleur: '#5cbf6a',
-          texte: "Toi devant, moi derrière.\nEt ce sourire." },
-        { photo: 'photos/jour3-07.jpg', w: 768, h: 1024, titre: 'Ton baiser', date: '4 juillet 2026', annee: 2026, couleur: '#ff6b9a',
-          texte: "Le jour où c'est toi qui m'as embrassé." },
-        { photo: 'photos/jour3-08.jpg', w: 768, h: 1024, titre: 'Ault', date: '27 octobre 2026', annee: 2026, couleur: '#8fd3ff',
-          texte: "Brosse à dents à la main…\net toi complètement défoncée 😂" },
-        { photo: 'photos/jour3-09.jpg', w: 1024, h: 768, titre: 'La soirée pyjama', date: '31 octobre 2026', annee: 2026, couleur: '#b68cff',
-          texte: "Pyjamas à carreaux assortis et fous rires.\nMes moments préférés, c'est ceux-là." },
+        { photo: 'photos/jour3-01.jpg', w: 1024, h: 768, titre: 'Il Vaporetto', date: 'Le tout début', annee: 2025, couleur: '#e0564a' },
+        { photo: 'photos/jour3-02.jpg', w: 768, h: 1024, titre: 'Le bal de promo', date: '19 juin 2025', annee: 2025, couleur: '#5b86ff' },
+        { photo: 'photos/jour3-03.jpg', w: 768, h: 1024, titre: 'La remise des diplômes', date: '21 novembre 2025', annee: 2025, couleur: '#e8c36a' },
+        { photo: 'photos/jour3-04.jpg', w: 768, h: 1024, titre: 'Deauville', date: '21 décembre 2025', annee: 2025, couleur: '#6fb7d6' },
+        { photo: 'photos/jour3-05.jpg', w: 768, h: 1024, titre: 'Honfleur', date: '28 avril 2026', annee: 2026, couleur: '#f08a5d' },
+        { photo: 'photos/jour3-06.jpg', w: 768, h: 1024, titre: 'À vélo', date: '2 juillet 2026', annee: 2026, couleur: '#5cbf6a' },
+        { photo: 'photos/jour3-07.jpg', w: 768, h: 1024, titre: 'Ton baiser', date: '4 juillet 2026', annee: 2026, couleur: '#ff6b9a' },
+        { photo: 'photos/jour3-08.jpg', w: 768, h: 1024, titre: 'Ault', date: '27 octobre 2026', annee: 2026, couleur: '#8fd3ff' },
+        { photo: 'photos/jour3-09.jpg', w: 1024, h: 768, titre: 'La soirée pyjama', date: '31 octobre 2026', annee: 2026, couleur: '#b68cff' },
       ],
       fin: { titre: 'À suivre…', message: "Et ce n'est que le début de notre histoire.\nJe t'aime fort, Léa." }
     },
@@ -1745,6 +1743,13 @@ function showStory(day, content){
   $('storyLead').textContent = content.intro || '';
   $('storyEndTitle').textContent = content.fin?.titre || 'À suivre…';
   $('storyEndMsg').textContent = content.fin?.message || '';
+  ST.jours = 0; $('together').hidden = !content.depuis;
+  if (content.depuis){
+    const [y, m, d] = content.depuis.split('-').map(Number), start = new Date(y, m - 1, d), now = new Date();
+    ST.jours = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - start) / 864e5);
+    $('togetherN').textContent = '0';
+    $('togetherD').textContent = `depuis le ${d === 1 ? '1er' : d} ${MOIS[m - 1]} ${y}`;
+  }
   const wrap = $('storyChapters'); wrap.innerHTML = ''; ST.chaps = [];
   const eps = content.episodes || []; let lastYear = null;
   eps.forEach((e, i) => {
@@ -1759,11 +1764,11 @@ function showStory(day, content){
       <figure class="chap-photo"><div class="tape"></div><div class="pic"><img alt="" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async"></div><figcaption></figcaption></figure>
       <div class="chap-text"><p class="chap-step"></p><p class="chap-date"></p><h3></h3><p class="txt"></p></div>`;
     const img = c.querySelector('img'); img.src = e.photo; img.width = e.w || 768; img.height = e.h || 1024; img.alt = e.titre || '';
-    c.querySelector('figcaption').textContent = e.titre || '';
+    c.querySelector('figcaption').textContent = e.legende || '';
     c.querySelector('.chap-step').textContent = `Épisode ${i + 1} sur ${eps.length}`;
     c.querySelector('.chap-date').textContent = e.date || '';
     c.querySelector('h3').textContent = e.titre || '';
-    c.querySelector('.txt').textContent = e.texte || '';
+    const tx = c.querySelector('.txt'); if (e.texte) tx.textContent = e.texte; else tx.remove();
     wrap.appendChild(c); ST.chaps.push(c);
   });
   ST.io?.disconnect();
@@ -1776,7 +1781,8 @@ function showStory(day, content){
         ST.idx = +t.dataset.i; storyEl.style.setProperty('--tint', getComputedStyle(t).getPropertyValue('--accent').trim());
         $('storyCount').innerHTML = `Épisode <b>${ST.idx + 1}</b> / ${ST.chaps.length}`;
       }
-      if (t.id === 'storyEnd' && !ST.done){ ST.done = true; stopAuto(); track('histoire_fin', activeDay); audio.chime(); $('storyCount').textContent = 'Fin'; }
+      if (t.id === 'storyEnd' && !ST.done){ ST.done = true; stopAuto();
+        if (ST.jours){ const o = { n: 0 }; gsap.to(o, { n: ST.jours, duration: REDUCED ? .2 : 2.6, ease: 'power3.out', delay: .4, onUpdate: () => { $('togetherN').textContent = Math.round(o.n); } }); } track('histoire_fin', activeDay); audio.chime(); $('storyCount').textContent = 'Fin'; }
     }
   }, { root: storyScroll, threshold: .45 });
   [...wrap.children, $('storyEnd')].forEach(el => ST.io.observe(el));

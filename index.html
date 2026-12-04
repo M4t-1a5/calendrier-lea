@@ -4,7 +4,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,600&family=Pinyon+Script&family=Caveat:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500;1,600&family=Pinyon+Script&family=VT323&family=Caveat:wght@500;700&family=Manrope:wght@400;600;700&display=swap">
 <style>
 /* Un seul univers visuel : une nuit d'hiver. Maison 3D plein écran, interface en verre givré, lettre ivoire pour les surprises. */
 :root{
@@ -533,6 +533,36 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
 .vbg .eq i{background:linear-gradient(#ffd36e,#ff7ac8);}
 .vbg button{border:none;border-radius:999px;background:#fff;color:#1c1428;font-weight:700;font-size:13px;padding:9px 14px;white-space:nowrap;}
 
+
+.full .vid{position:relative;z-index:1;}
+.vid-loop,.vid-close{z-index:4 !important;}
+.tv-noise,.tv-bars,.tv-line,.tv-scan,.tv-osd{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:2;}
+.tv-noise{width:100%;height:100%;filter:contrast(1.4) brightness(1.05);}
+.full.tv-noise-on .tv-noise{opacity:1;}
+.full.tv-noise-on::after{content:"";position:absolute;left:0;right:0;height:18%;z-index:3;pointer-events:none;background:linear-gradient(transparent,rgba(255,255,255,.18),transparent);animation:roll 1.1s linear infinite;}
+@keyframes roll{from{top:-20%}to{top:100%}}
+.tv-bars{display:flex;flex-direction:column;background:#000;}
+.full.tv-bars-on .tv-bars{opacity:1;}
+.tv-bars .b1{flex:0 0 67%;background:linear-gradient(90deg,#c0c0c0 0 14.28%,#c0c000 0 28.57%,#00c0c0 0 42.85%,#00c000 0 57.14%,#c000c0 0 71.42%,#c00000 0 85.71%,#0000c0 0);}
+.tv-bars .b2{flex:0 0 8%;background:linear-gradient(90deg,#0000c0 0 14.28%,#131313 0 28.57%,#c000c0 0 42.85%,#131313 0 57.14%,#00c0c0 0 71.42%,#131313 0 85.71%,#c0c0c0 0);}
+.tv-bars .b3{flex:1;background:linear-gradient(90deg,#00214c 0 17.8%,#fff 0 35.6%,#32006a 0 53.4%,#131313 0 76%,#090909 0 81%,#131313 0 86%,#1d1d1d 0 91%,#131313 0);}
+.tv-card{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;background:#000;color:#fff;border:3px solid #fff;padding:10px 22px 14px;
+  font-family:"VT323", ui-monospace, monospace;text-align:center;box-shadow:0 0 0 6px #000;max-width:calc(100vw - 40px);}
+.tv-card span{font-size:clamp(26px,4.6vw,48px);letter-spacing:.08em;line-height:1;}
+.tv-card small{font-size:clamp(18px,2.6vw,26px);}
+.tv-load{width:min(320px,60vw);height:14px;border:2px solid #fff;padding:2px;}
+.tv-load i{display:block;height:100%;background:#fff;transform-origin:left;transform:scaleX(0);}
+.tv-line{background:#fff;}
+.full.tv-crt .tv-line{animation:crt .55s ease-out forwards;}
+@keyframes crt{0%{opacity:1;transform:scale(0,.004)}35%{opacity:1;transform:scale(1,.004)}75%{opacity:1;transform:scale(1,1);filter:brightness(2)}100%{opacity:0;transform:scale(1,1)}}
+.tv-scan{background:repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 2px, transparent 2px 4px);z-index:3;}
+.full.tv .tv-scan{opacity:1;}
+.tv-osd{inset:auto;left:max(24px, env(safe-area-inset-left, 0px));top:calc(env(safe-area-inset-top, 0px) + 20px);font-family:"VT323", ui-monospace, monospace;font-size:clamp(34px,6vw,64px);color:#5cff6a;text-shadow:0 0 8px #5cff6a;z-index:3;}
+.full.tv .tv-osd{opacity:1;}
+.full.tv .vid-loop{opacity:0;}
+.full.tv-reveal .vid{animation:reveal .6s ease-out;}
+@keyframes reveal{0%{filter:brightness(3) contrast(1.6) saturate(0);transform:scale(1.04,.96)}100%{filter:none;transform:none}}
+
 /* ---------- Barre de test (jamais sur la vraie page) ---------- */
 .testbar{position:fixed;z-index:13;left:50%;top:calc(env(safe-area-inset-top, 0px) + 12px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
   max-width:calc(100vw - 32px);background:rgba(40,8,30,.82);border:1px dashed #ff7ac8;border-radius:16px;padding:7px 10px;font-size:12px;color:#ffe3f1;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
@@ -709,7 +739,13 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
   <div class="curt l"></div><div class="curt r"></div><div class="valance"></div>
   <div class="hype" id="hype"><p class="eyebrow" id="hypeDay"></p><p class="l1"></p><p class="l2"></p><p class="l3"></p><p class="l4"></p><button class="party-go go" id="curtGo" type="button">Lever le rideau 🎭</button></div>
   <button class="story-btn cine-x" id="cineX" type="button">Fermer</button>
-  <div class="full" id="vfull"><span class="vid-loop">🔁 En boucle</span><button class="story-btn light vid-close" id="vidClose" type="button">Refermer la case</button></div>
+  <div class="full" id="vfull">
+    <canvas class="tv-noise" id="tvNoise" aria-hidden="true"></canvas>
+    <div class="tv-bars" aria-hidden="true"><div class="b1"></div><div class="b2"></div><div class="b3"></div>
+      <div class="tv-card"><span>LA VIDÉO DU SIÈCLE</span><small>Veuillez patienter…</small><div class="tv-load" id="tvLoad"><i></i></div></div></div>
+    <div class="tv-line" aria-hidden="true"></div><div class="tv-scan" aria-hidden="true"></div>
+    <div class="tv-osd" aria-hidden="true">CH 06</div>
+    <span class="vid-loop">🔁 En boucle</span><button class="story-btn light vid-close" id="vidClose" type="button">Refermer la case</button></div>
   <video class="vid" id="vid" playsinline loop preload="auto"></video>
 </div>
 <div class="vbg" id="vbg" role="status"><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span>La vidéo du siècle tourne encore…</span><button type="button" id="vbgStop">Arrêter la vidéo</button></div>
@@ -2320,7 +2356,7 @@ const VD = { on: false, c: null, graph: null, bg: false, seen: false, eqRaf: 0 }
 function showVideo(day, content){
   stopBgVideo(true);
   Object.assign(VD, { on: true, c: content, seen: false });
-  cineEl.classList.remove('open', 'bg', 'fs'); $('vfull').classList.remove('on'); $('vidClose').classList.remove('on');
+  cineEl.classList.remove('open', 'bg', 'fs'); $('vfull').classList.remove('tv', 'tv-crt', 'tv-noise-on', 'tv-bars-on', 'tv-reveal'); $('vfull').classList.remove('on'); $('vidClose').classList.remove('on');
   $('pcWin').classList.remove('on'); $('pcFile').classList.remove('sel'); $('pcSpin').hidden = false;
   $('pcBody').appendChild($('pcSpin')); $('pcBody').appendChild(vidEl); vidEl.style.opacity = 0;
   $('pcFileName').textContent = content.fichier || 'video.mp4'; $('pcWinTitle').textContent = content.fichier || 'video.mp4';
@@ -2392,17 +2428,55 @@ function pcSequence(){
     .add(() => { clickFx(); $('pcFile').classList.add('sel'); }, '+=.15')
     .add(clickFx, '+=.16')
     .add(() => { $('pcWin').classList.add('on'); }, '+=.2')
-    .add(() => { $('pcSpin').hidden = true; vidEl.style.opacity = 1; vidEl.currentTime = 0; vidEl.play().catch(() => {}); track('show_debut', activeDay); }, '+=.8')
+    .add(() => {}, '+=.8')
     .add(() => cursorTo($('pcFs'), REDUCED ? .2 : 1.1), '+=1.2')
     .add(() => { clickFx(); $('pcFs').classList.add('hit'); }, '+=1.25')
     .add(goFull, '+=.2');
 }
 function goFull(){
-  const r = $('pcBody').getBoundingClientRect(), full = $('vfull');
+  const full = $('vfull');
+  vidEl.pause(); vidEl.currentTime = 0; vidEl.style.opacity = 0;
   full.appendChild(vidEl); full.classList.add('on'); cineEl.classList.add('fs'); gsap.set('#pcCursor', { opacity: 0 });
-  gsap.fromTo(vidEl, { position: 'fixed', left: r.left, top: r.top, width: r.width, height: r.height }, { left: 0, top: 0, width: innerWidth, height: innerHeight, duration: REDUCED ? .1 : .7, ease: 'expo.inOut',
-    onComplete: () => { gsap.set(vidEl, { clearProps: 'position,left,top,width,height' }); } });
-  setTimeout(() => $('vidClose').classList.add('on'), 4000);
+  tvSequence(() => {
+    vidEl.style.opacity = 1; vidEl.currentTime = 0; vidEl.play().catch(() => {}); track('show_debut', activeDay);
+    full.classList.add('tv-reveal'); setTimeout(() => full.classList.remove('tv-reveal'), 700);
+    setTimeout(() => $('vidClose').classList.add('on'), 4000);
+  });
+}
+/* vieille télé : allumage, neige, mire, puis la vidéo */
+function tvSound(kind, dur = 1.3){
+  if (!audio.ctx || !audio.on) return; const ctx = audio.ctx, t = ctx.currentTime;
+  if (kind === 'static'){
+    const len = Math.floor(ctx.sampleRate * dur), b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; f.type = 'highpass'; f.frequency.value = 900;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.13, t + .05); g.gain.setValueAtTime(.13, t + dur - .08); g.gain.linearRampToValueAtTime(0, t + dur);
+    s.connect(f); f.connect(g); g.connect(audio.sfx); s.start(t);
+  } else if (kind === 'beep'){
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = 1000;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07, t + .02); g.gain.setValueAtTime(.07, t + dur - .03); g.gain.linearRampToValueAtTime(0, t + dur);
+    o.connect(g); g.connect(audio.sfx); o.start(t); o.stop(t + dur + .05);
+  } else if (kind === 'on'){
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(40, t + .25);
+    g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g); g.connect(audio.sfx); o.start(t); o.stop(t + .35);
+    const w = ctx.createOscillator(), wg = ctx.createGain(); w.type = 'sine'; w.frequency.value = 15600; wg.gain.setValueAtTime(.015, t); wg.gain.exponentialRampToValueAtTime(.0005, t + .6);
+    w.connect(wg); wg.connect(audio.sfx); w.start(t); w.stop(t + .65);
+  }
+}
+function tvSequence(done){
+  const full = $('vfull'), cv = $('tvNoise'), cx = cv.getContext('2d');
+  cv.width = 192; cv.height = 108; const img = cx.createImageData(192, 108);
+  let run = true;
+  const noise = () => { if (!run) return; const d = img.data; for (let i = 0; i < d.length; i += 4){ const v = Math.random() * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } cx.putImageData(img, 0, 0); requestAnimationFrame(noise); };
+  const R = REDUCED ? .3 : 1;
+  full.classList.add('tv'); gsap.set('#tvLoad i', { scaleX: 0 });
+  gsap.timeline({ onComplete: () => { run = false; full.classList.remove('tv', 'tv-crt', 'tv-noise-on', 'tv-bars-on'); done(); } })
+    .add(() => { full.classList.add('tv-crt'); tvSound('on'); }, 0)
+    .add(() => { full.classList.add('tv-noise-on'); noise(); tvSound('static', 1.35 * R); }, .45 * R)
+    .add(() => { full.classList.remove('tv-noise-on'); full.classList.add('tv-bars-on'); tvSound('beep', 1.4 * R); }, 1.8 * R)
+    .to('#tvLoad i', { scaleX: 1, duration: 1.35 * R, ease: 'power1.inOut' }, 1.85 * R)
+    .add(() => { full.classList.remove('tv-bars-on'); full.classList.add('tv-noise-on'); tvSound('static', .3 * R); }, 3.25 * R)
+    .add(() => {}, 3.55 * R);
 }
 vidEl.addEventListener('timeupdate', () => {
   if (VD.on && !VD.seen && vidEl.duration && vidEl.currentTime > vidEl.duration - .4){ VD.seen = true; track('video_vue', activeDay); }

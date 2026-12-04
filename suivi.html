@@ -139,6 +139,7 @@ const LABEL = {
   show_fin: ['💃', 'a regardé tout le show de la case'],
   show_stop: ['🛑', 'a arrêté le show de la case'],
   histoire_fin: ['📖', 'a regardé toute votre histoire (case'],
+  video_vue: ['🎬', 'a vu la vidéo du siècle en entier (case'],
   quiz_0: ['🧮', 'a eu 0/3 au quiz de maths (case'],
   quiz_1: ['🧮', 'a eu 1/3 au quiz de maths (case'],
   quiz_2: ['🧮', 'a eu 2/3 au quiz de maths (case'],
@@ -199,7 +200,7 @@ function render(rows){
   for (const e of ev.slice(0, 60)){
     const [icon, txt] = LABEL[e.evenement] || ['•', e.evenement];
     const li = document.createElement('li');
-    li.innerHTML = `<span>${icon}</span><span>Léa ${txt}${e.jour ? ' <b>' + e.jour + '</b>' : ''}${(e.evenement === 'histoire_fin' || e.evenement.startsWith('quiz_')) ? ')' : ''}<br><span class="d">${e.appareil || ''}</span></span><span class="t" title="${fmtTime(e.d)}">${fmtShort(e.d)}<br>${ago(e.d)}</span>`;
+    li.innerHTML = `<span>${icon}</span><span>Léa ${txt}${e.jour ? ' <b>' + e.jour + '</b>' : ''}${(e.evenement === 'histoire_fin' || e.evenement === 'video_vue' || e.evenement.startsWith('quiz_')) ? ')' : ''}<br><span class="d">${e.appareil || ''}</span></span><span class="t" title="${fmtTime(e.d)}">${fmtShort(e.d)}<br>${ago(e.d)}</span>`;
     f.appendChild(li);
   }
 }

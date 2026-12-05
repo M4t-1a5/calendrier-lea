@@ -563,6 +563,123 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
 .full.tv-reveal .vid{animation:reveal .6s ease-out;}
 @keyframes reveal{0%{filter:brightness(3) contrast(1.6) saturate(0);transform:scale(1.04,.96)}100%{filter:none;transform:none}}
 
+
+/* ---------- Case 7 : lettre au Père Noël ---------- */
+.wish{position:fixed;inset:0;z-index:19;overflow-y:auto;background:rgba(8,10,24,.75);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .6s;
+  padding-left:max(12px, env(safe-area-inset-left, 0px));padding-right:max(12px, env(safe-area-inset-right, 0px));padding-block:calc(env(safe-area-inset-top, 0px) + 16px) calc(env(safe-area-inset-bottom, 0px) + 24px);}
+.wish.on{opacity:1;}
+.letter-k{position:relative;box-sizing:border-box;width:min(720px,100%);margin:0 auto;padding:30px clamp(18px,4vw,40px) 28px;color:#3a2414;border-radius:6px;
+  background:radial-gradient(ellipse at 30% 0%, rgba(255,255,255,.35), transparent 60%), linear-gradient(170deg,#e9d3ad,#d9bb8a);
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.75), inset 0 0 0 10px #fff, inset 0 0 0 22px transparent;
+  border:12px solid transparent;border-image:repeating-linear-gradient(45deg,#c8202f 0 12px,#fff 12px 24px) 12;transform:translateY(24px);transition:transform .9s cubic-bezier(.16,1,.3,1);}
+.wish.on .letter-k{transform:none;}
+.letter-k .stampk{position:absolute;right:18px;top:16px;width:70px;height:84px;background:#fff;padding:5px;transform:rotate(6deg);box-shadow:0 2px 6px rgba(0,0,0,.25);
+  mask:radial-gradient(circle 4px at 4px 4px, transparent 98%, #000) -4px -4px/10px 10px;-webkit-mask:radial-gradient(circle 4px at 4px 4px, transparent 98%, #000) -4px -4px/10px 10px;}
+.letter-k .stampk div{width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(160deg,#1f5a48,#103629);color:#fff;font-size:34px;}
+.wk-title{font-family:var(--script);font-size:clamp(40px,7vw,62px);line-height:1;margin:0 90px 6px 0;color:#7a1220;font-weight:400;}
+.wk-title em{font-style:normal;color:#c8202f;}
+.wk-intro{font-family:var(--hand);font-size:clamp(20px,2.6vw,24px);line-height:1.2;white-space:pre-line;margin:0 0 18px;color:#4a2e18;}
+.wk-box{background:rgba(255,255,255,.55);border:1px solid rgba(90,50,20,.2);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+.wk-box h3{margin:0;font-family:var(--ui);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#7a4a22;}
+.wk-row{display:flex;gap:8px;flex-wrap:wrap;}
+.wk-row input{flex:1 1 180px;min-width:0;font:inherit;font-size:15px;color:#2a1a0e;background:#fffaf0;border:1px solid rgba(90,50,20,.3);border-radius:10px;padding:10px 12px;}
+.wk-row input.small{flex:0 1 120px;}
+.wk-btn{border:none;border-radius:10px;background:#1f5a48;color:#fff;font-weight:700;font-size:14px;padding:10px 14px;white-space:nowrap;}
+.wk-btn.red{background:#c8202f;}
+.wk-btn.ghost{background:transparent;color:#5a3418;border:1px solid rgba(90,50,20,.35);}
+.wk-hint{font-size:12px;color:#7a5a3a;margin:0;}
+.hearts{display:flex;gap:4px;align-items:center;}
+.hearts button{border:none;background:none;font-size:22px;padding:2px;filter:grayscale(1) opacity(.4);transition:transform .15s;}
+.hearts button.on{filter:none;}
+.hearts button:hover{transform:scale(1.15);}
+.wk-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
+.wk-item{display:grid;grid-template-columns:30px 28px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fffaf0;border:1px solid rgba(90,50,20,.2);border-radius:12px;padding:10px;box-shadow:0 2px 6px -3px rgba(0,0,0,.2);animation:pop-in .35s cubic-bezier(.2,1.4,.3,1);}
+@keyframes pop-in{from{transform:scale(.9);opacity:0}}
+.wk-rank{font-family:var(--display);font-weight:700;font-size:24px;color:#c8202f;text-align:center;font-variant-numeric:tabular-nums;}
+.wk-fav{width:28px;height:28px;border-radius:7px;background:#e9d3ad;display:grid;place-items:center;font-weight:700;color:#7a4a22;overflow:hidden;}
+.wk-fav img{width:100%;height:100%;object-fit:cover;}
+.wk-main{min-width:0;display:flex;flex-direction:column;gap:2px;}
+.wk-main a,.wk-main b{font-weight:700;color:#2a1a0e;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;}
+.wk-main a:hover{text-decoration:underline;}
+.wk-main small{color:#7a5a3a;font-size:12px;}
+.wk-acts{display:flex;gap:4px;}
+.wk-acts button{width:32px;height:32px;border-radius:8px;border:1px solid rgba(90,50,20,.25);background:#fff;color:#5a3418;font-size:14px;}
+.wk-empty{font-family:var(--hand);font-size:22px;color:#7a5a3a;text-align:center;padding:14px;}
+.wk-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;}
+.wk-status{font-size:13px;color:#5a3418;}
+@media (max-width:560px){ .wk-item{grid-template-columns:24px minmax(0,1fr) auto;} .wk-fav{display:none;} .wk-title{margin-right:70px;} .letter-k .stampk{width:56px;height:68px;} }
+
+/* ---------- Case 9 : pendu au tableau noir ---------- */
+.hang{position:fixed;inset:0;z-index:19;overflow-y:auto;background:rgba(8,10,24,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .6s;display:grid;place-items:center;
+  padding-left:max(10px, env(safe-area-inset-left, 0px));padding-right:max(10px, env(safe-area-inset-right, 0px));padding-block:calc(env(safe-area-inset-top, 0px) + 16px) calc(env(safe-area-inset-bottom, 0px) + 20px);}
+.hang.on{opacity:1;}
+.board{position:relative;box-sizing:border-box;width:min(900px,100%);padding:clamp(16px,3vw,30px);border-radius:8px;color:#f4f1e8;
+  background:radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.06), transparent 60%), radial-gradient(ellipse at 70% 80%, rgba(255,255,255,.04), transparent 50%), #213b2e;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.55), 0 0 0 14px #7a4f2a, 0 0 0 17px #5a3618, 0 30px 80px -10px rgba(0,0,0,.8);font-family:var(--hand);}
+.board::after{content:"";position:absolute;left:12%;right:12%;bottom:-17px;height:10px;background:#5a3618;border-radius:0 0 6px 6px;}
+.chalk{text-shadow:0 0 1px rgba(255,255,255,.6), 1px 1px 0 rgba(255,255,255,.08);}
+.hang-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;}
+.hang-title{margin:0;font-size:clamp(40px,6vw,64px);line-height:1;font-weight:700;}
+.hang-date{font-size:clamp(18px,2.2vw,22px);opacity:.8;margin:6px 0 0;}
+.hang-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(12px,3vw,30px);align-items:center;margin-top:8px;}
+.hang-svg{width:100%;max-width:300px;justify-self:center;}
+.hang-svg path,.hang-svg circle,.hang-svg line{fill:none;stroke:#f4f1e8;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 1px rgba(255,255,255,.5));}
+.hang-svg .part{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset .6s ease;}
+.hang-svg .part.on{stroke-dashoffset:0;}
+.hang-word{display:flex;gap:clamp(8px,1.6vw,16px);justify-content:center;margin:6px 0 10px;}
+.hang-word span{width:clamp(36px,6vw,58px);text-align:center;font-size:clamp(42px,7vw,72px);line-height:1.1;border-bottom:4px solid rgba(244,241,232,.85);border-radius:2px;min-height:1.1em;}
+.hang-word span.got{animation:chalkin .5s ease;}
+@keyframes chalkin{from{opacity:0;transform:translateY(-10px) rotate(-8deg)}}
+.hang-hint{text-align:center;font-size:clamp(20px,2.4vw,24px);opacity:.85;margin:0 0 10px;}
+.hang-left{text-align:center;font-size:20px;opacity:.75;margin:0 0 10px;}
+.keys{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;}
+.keys button{aspect-ratio:1;border-radius:8px;border:2px solid rgba(244,241,232,.55);background:rgba(255,255,255,.04);color:#f4f1e8;font-family:var(--hand);font-size:clamp(20px,2.6vw,26px);font-weight:700;padding:0;transition:transform .15s, background .2s;}
+.keys button:hover:not(:disabled){transform:translateY(-2px);background:rgba(255,255,255,.12);}
+.keys button.ok{background:rgba(120,220,150,.35);border-color:#9ef0b4;}
+.keys button.ko{opacity:.25;text-decoration:line-through;}
+.hang-msg{margin:16px 0 0;font-size:clamp(25px,3.2vw,34px);line-height:1.25;white-space:pre-line;min-height:2em;text-align:center;}
+.hang-msg .ch{opacity:0;animation:ink .4s forwards;}
+.hang-sign{text-align:right;font-size:28px;margin:10px 0 0;opacity:0;transition:opacity 1s;}
+.hang-sign.on{opacity:.9;}
+.hang-res{text-align:center;font-size:clamp(30px,4vw,44px);margin:6px 0 0;}
+.hang-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px;}
+.hang-foot .story-btn{font-family:var(--ui);}
+@media (max-width:640px){ .hang-grid{grid-template-columns:1fr;} .hang-svg{max-width:190px;} .keys{grid-template-columns:repeat(7,minmax(0,1fr));} }
+
+/* ---------- Case 10 : sudoku ---------- */
+.sudo{position:fixed;inset:0;z-index:19;overflow-y:auto;background:radial-gradient(ellipse at 50% 0%, #1b2559, #0a0e24 70%);opacity:0;transition:opacity .6s;display:grid;place-items:center;
+  padding-left:max(12px, env(safe-area-inset-left, 0px));padding-right:max(12px, env(safe-area-inset-right, 0px));padding-block:calc(env(safe-area-inset-top, 0px) + 14px) calc(env(safe-area-inset-bottom, 0px) + 20px);}
+.sudo.on{opacity:1;}
+.sd-wrap{width:min(460px,100%);display:flex;flex-direction:column;gap:12px;}
+.sd-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;}
+.sd-head h2{margin:0;font-family:var(--display);font-size:clamp(30px,5vw,40px);line-height:1;color:var(--snow);}
+.sd-head h2 em{color:var(--gold);}
+.sd-clock{font-family:var(--ui);font-weight:800;font-size:clamp(30px,6vw,40px);color:var(--gold);font-variant-numeric:tabular-nums;line-height:1;}
+.sd-vs{display:flex;justify-content:space-between;font-size:13px;color:var(--frost);}
+.sd-grid{position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));aspect-ratio:1;background:#f4f1ea;border:3px solid #0e1430;border-radius:10px;overflow:hidden;box-shadow:0 30px 70px -20px rgba(0,0,0,.8);}
+.sd-c{display:grid;place-items:center;border-right:1px solid #c6c9d8;border-bottom:1px solid #c6c9d8;font-family:var(--ui);font-size:clamp(18px,4.6vw,26px);font-weight:600;color:#2f5bd3;background:#fff;cursor:pointer;user-select:none;-webkit-user-select:none;position:relative;transition:background .12s;}
+.sd-c.c9{border-right:none;}
+.sd-c.c3,.sd-c.c6{border-right:2px solid #0e1430;}
+.sd-c.r3,.sd-c.r6{border-bottom:2px solid #0e1430;}
+.sd-c.r9{border-bottom:none;}
+.sd-c.given{color:#0e1430;font-weight:800;cursor:default;}
+.sd-c.peer{background:#eef1fb;}
+.sd-c.same{background:#d9e2ff;}
+.sd-c.sel{background:#ffe7a6;}
+.sd-c.bad{color:#d32f3f;background:#ffe1e4;}
+.sd-c.sd-won{animation:winc .6s ease both;}
+@keyframes winc{50%{background:#ffd36e;transform:scale(1.08)}}
+.sd-pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;}
+.sd-pad button{height:52px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-family:var(--ui);font-size:22px;font-weight:700;}
+.sd-pad button:active{transform:scale(.96);}
+.sd-pad .erase{font-size:15px;}
+.sd-start{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;background:rgba(14,20,48,.92);color:#fff;padding:16px;}
+.sd-start p{margin:0;font-size:15px;color:var(--frost);max-width:28ch;}
+.sd-end{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:#fff;}
+.sd-end h3{margin:0;font-family:var(--display);font-size:clamp(30px,5vw,42px);}
+.sd-end p{margin:0;color:var(--frost);}
+.sd-foot{display:flex;justify-content:flex-end;}
+
 /* ---------- Barre de test (jamais sur la vraie page) ---------- */
 .testbar{position:fixed;z-index:13;left:50%;top:calc(env(safe-area-inset-top, 0px) + 12px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
   max-width:calc(100vw - 32px);background:rgba(40,8,30,.82);border:1px dashed #ff7ac8;border-radius:16px;padding:7px 10px;font-size:12px;color:#ffe3f1;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
@@ -750,6 +867,66 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
 </div>
 <div class="vbg" id="vbg" role="status"><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span>La vidéo du siècle tourne encore…</span><button type="button" id="vbgStop">Arrêter la vidéo</button></div>
 
+<div class="wish" id="wish" hidden role="dialog" aria-modal="true" aria-labelledby="wkTitle">
+  <article class="letter-k">
+    <div class="stampk" aria-hidden="true"><div>🎅</div></div>
+    <h2 class="wk-title" id="wkTitle"></h2>
+    <p class="wk-intro" id="wkIntro"></p>
+    <div class="wk-box">
+      <h3>1 · Trouver une idée</h3>
+      <form class="wk-row" id="wkSearch"><input id="wkQ" type="search" placeholder="Ex. : pull en laine, parfum, livre…" aria-label="Rechercher un cadeau"><button class="wk-btn" type="submit">🔎 Chercher</button></form>
+      <p class="wk-hint">La recherche s'ouvre dans un nouvel onglet. Quand tu as trouvé, copie le lien de la page et reviens ici.</p>
+    </div>
+    <div class="wk-box">
+      <h3>2 · Ajouter à ma liste</h3>
+      <form id="wkAdd" style="display:flex;flex-direction:column;gap:10px">
+        <div class="wk-row"><input id="wkUrl" type="url" inputmode="url" placeholder="Colle le lien du cadeau" aria-label="Lien du cadeau"><button class="wk-btn ghost" type="button" id="wkPaste">📋 Coller</button></div>
+        <div class="wk-row"><input id="wkName" type="text" placeholder="Nom du cadeau" aria-label="Nom du cadeau" maxlength="90"><input class="small" id="wkPrice" type="text" inputmode="decimal" placeholder="Prix (€)" aria-label="Prix" maxlength="12"></div>
+        <div class="wk-row" style="align-items:center;justify-content:space-between"><div class="hearts" id="wkHearts" role="radiogroup" aria-label="Envie"><span style="font-size:13px;color:#7a5a3a;margin-right:4px">Envie :</span><button type="button" data-v="1" aria-label="Un peu">❤️</button><button type="button" data-v="2" aria-label="Beaucoup">❤️</button><button type="button" data-v="3" aria-label="Passionnément">❤️</button></div><button class="wk-btn red" type="submit">＋ Ajouter</button></div>
+      </form>
+    </div>
+    <div class="wk-box">
+      <h3>3 · Ma liste, par ordre d'envie</h3>
+      <ul class="wk-list" id="wkList"></ul>
+    </div>
+    <div class="wk-foot"><span class="wk-status" id="wkStatus" aria-live="polite"></span><div class="wk-row" style="flex:0 0 auto"><button class="wk-btn ghost" type="button" id="wkClose">Refermer</button><button class="wk-btn red" type="button" id="wkSend">Envoyer au Père Noël 🎅</button></div></div>
+  </article>
+</div>
+
+<div class="hang" id="hang" hidden role="dialog" aria-modal="true" aria-labelledby="hangTitle">
+  <div class="board chalk">
+    <div class="hang-top"><div><h2 class="hang-title" id="hangTitle"></h2><p class="hang-date" id="hangDate"></p></div><button class="story-btn" type="button" id="hangX">Fermer</button></div>
+    <div class="hang-grid">
+      <svg class="hang-svg" viewBox="0 0 220 240" aria-hidden="true">
+        <path class="part" d="M20 225 L140 225"/><path class="part" d="M50 225 L50 20"/><path class="part" d="M50 20 L150 20"/><path class="part" d="M50 55 L85 20"/><path class="part" d="M150 20 L150 50"/>
+        <circle class="part" cx="150" cy="70" r="20"/><path class="part" d="M150 90 L150 150"/><path class="part" d="M150 105 L125 130"/><path class="part" d="M150 105 L175 130"/><path class="part" d="M150 150 L128 190 M150 150 L172 190"/>
+      </svg>
+      <div>
+        <div class="hang-word" id="hangWord" aria-live="polite"></div>
+        <p class="hang-hint" id="hangHint"></p>
+        <p class="hang-left" id="hangLeft"></p>
+        <div class="keys" id="hangKeys"></div>
+      </div>
+    </div>
+    <p class="hang-res" id="hangRes"></p>
+    <p class="hang-msg" id="hangMsg"></p>
+    <p class="hang-sign" id="hangSign"></p>
+  </div>
+</div>
+
+<div class="sudo" id="sudo" hidden role="dialog" aria-modal="true" aria-labelledby="sdTitle">
+  <div class="sd-wrap">
+    <div class="sd-head"><h2 id="sdTitle"></h2><span class="sd-clock" id="sdClock" aria-live="off">0:00</span></div>
+    <div class="sd-vs"><span>⏱️ Ton chrono</span><span id="sdMine"></span></div>
+    <div class="sd-grid" id="sdGrid" role="grid" aria-label="Grille de sudoku">
+      <div class="sd-start" id="sdStart"><b style="font-family:var(--display);font-size:30px">Prête ?</b><p>La grille apparaît et le chrono démarre dès que tu appuies. On compare nos temps à la fin 😏</p><button class="party-go" type="button" id="sdGo">Commencer ⏱️</button></div>
+    </div>
+    <div class="sd-pad" id="sdPad"></div>
+    <div class="sd-end" id="sdEnd" hidden></div>
+    <div class="sd-foot"><button class="story-btn" type="button" id="sdX">Fermer</button></div>
+  </div>
+</div>
+
 <div class="gift" id="gift" hidden role="dialog" aria-modal="true" aria-labelledby="giftTitle">
   <canvas id="hearts"></canvas>
   <article class="card" id="card">
@@ -875,7 +1052,26 @@ const CALENDRIER = {
       annonces: ['⚠️ Attention ⚠️', 'Tu vas voir…', 'LA VIDÉO DU SIÈCLE', 'Tu ne t’en remettras jamais.'],
       fichier: 'VIDÉO_DU_SIÈCLE.mp4'
     },
-    // 7: { titre: '…', message: '…', photo: 'photos/jour7.jpg', legende: '…' },
+    7: {
+      type: 'cadeaux',
+      titre: 'Ma liste pour le <em>Père Noël</em>',
+      intro: "Ajoute tout ce qui te fait envie et classe-les par ordre de préférence.\n(Psst… c'est moi qui lis la liste 😉)"
+    },
+    9: {
+      type: 'pendu',
+      titre: 'Le pendu',
+      mot: 'ÉCOLE',
+      indice: 'Un mot de 5 lettres… là où tout a commencé.',
+      message: "C'est sur les chaises de l'école que l'amour nous est tombé dessus.\nIl m'a permis de découvrir la femme la plus belle, la plus drôle et la plus intéressante que j'aie jamais connue."
+    },
+    10: {
+      type: 'sudoku',
+      titre: 'Sudoku <em>contre la montre</em>',
+      grille: '054628179701543006802900035475362918000091007009704603928100300000400800640209000',
+      solution: '354628179791543286862917435475362918236891547189754623928175364517436892643289751',
+      monTemps: null
+    },
+    // 8: { titre: '…', message: '…', photo: 'photos/jour8.jpg', legende: '…' },
   }
 };
 
@@ -1700,6 +1896,10 @@ const NOTIF = {
   buee: (d) => ['🚿 Buée essuyée…', `Elle a découvert la photo surprise de la case ${d} 😳`, 4],
   show_fin: () => ['💃 Show terminé', 'Elle a regardé le show jusqu’au bout !', 3],
   show_stop: () => ['🛑 Show arrêté', 'Elle a coupé le show avant la fin.', 3],
+  liste: (d, x) => ['🎁 Liste de cadeaux', `Léa a envoyé sa liste au Père Noël : ${x}`, 5],
+  pendu_gagne: (d, x) => ['🔤 Pendu gagné !', `Elle a trouvé « ÉCOLE » (${x}) et lu ton message 🥹`, 4],
+  pendu_perdu: (d, x) => ['🔤 Pendu perdu', `Elle n'a pas trouvé (${x})… mais elle a lu ton message 🥹`, 4],
+  sudoku: (d, x) => ['🔢 Sudoku terminé', `Son temps : ${x}`, 5],
   video_vue: (d) => ['🎬 La vidéo du siècle', `Elle a vu la vidéo de la case ${d} en entier 😂`, 4],
   quiz_3: () => ['🏆 Quiz : 3/3 !', 'Elle a tout bon… prépare le van pour le cheval 🐴', 5],
   quiz_2: () => ['🧮 Quiz : 2/3', 'Presque ! Le cheval s’est enfui au galop.', 4],
@@ -1707,18 +1907,18 @@ const NOTIF = {
   quiz_0: () => ['🧮 Quiz : 0/3', 'Le cheval est loin… 🐎💨', 4],
   histoire_fin: (d) => ['📖 Votre histoire', `Elle a regardé tous les épisodes de la case ${d} 🥹`, 4],
 };
-function track(evenement, jour = 0){
+function track(evenement, jour = 0, detail = null){
   if (TEST || estMoi) return;
   try {
     fetch(SUIVI.url + '/rest/v1/ouvertures', { method: 'POST', keepalive: true,
       headers: { apikey: SUIVI.cle, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-      body: JSON.stringify({ jour, evenement, appareil: APPAREIL }) }).catch(() => {});
+      body: JSON.stringify(detail != null ? { jour, evenement, appareil: APPAREIL, detail: String(detail).slice(0, 80) } : { jour, evenement, appareil: APPAREIL }) }).catch(() => {});
     if (evenement === 'visite'){
       const last = +(sessionStorage.getItem('lea-avent-vu') || 0);
       if (Date.now() - last < 20 * 60e3) return;
       sessionStorage.setItem('lea-avent-vu', Date.now());
     }
-    const n = NOTIF[evenement]?.(jour);
+    const n = NOTIF[evenement]?.(jour, detail);
     if (n) fetch('https://ntfy.sh/', { method: 'POST', keepalive: true, body: JSON.stringify({ topic: SUIVI.ntfy, title: n[0], message: n[1], priority: n[2] }) }).catch(() => {});
   } catch(e) {}
 }
@@ -1817,6 +2017,9 @@ function showGift(day){
   if (content?.type === 'f1') return showF1(day, content);
   if (content?.type === 'quiz') return showQuiz(day, content);
   if (content?.type === 'video') return showVideo(day, content);
+  if (content?.type === 'cadeaux') return showWish(day, content);
+  if (content?.type === 'pendu') return showHang(day, content);
+  if (content?.type === 'sudoku') return showSudoku(day, content);
   const card = $('card');
   $('giftDate').textContent = dateLabel(day);
   $('giftTitle').innerHTML = content?.titre || `Jour ${day}`;
@@ -1864,7 +2067,7 @@ function returnHome(){
 }
 $('giftClose').onclick = closeGift;
 gift.addEventListener('click', (e) => { if (e.target === gift || e.target.id === 'hearts') closeGift(); });
-addEventListener('keydown', (e) => { if (e.key === 'Escape'){ if (VD.on) closeVideo(); else if (QZ.on) closeQuiz(); else if (F1.on) endF1(false); else if (ST.on) closeStory(); else if (party.on) endParty(); else if (!fogEl.hidden && F.on) abortFog(); else if (!gift.hidden) closeGift(); else toggleDrawer(false); } });
+addEventListener('keydown', (e) => { if (e.key === 'Escape'){ if (WK.on) closeWish(); else if (HG.on) closeHang(); else if (SD.on) closeSudoku(); else if (VD.on) closeVideo(); else if (QZ.on) closeQuiz(); else if (F1.on) endF1(false); else if (ST.on) closeStory(); else if (party.on) endParty(); else if (!fogEl.hidden && F.on) abortFog(); else if (!gift.hidden) closeGift(); else toggleDrawer(false); } });
 
 /* coeurs flottants */
 const hc = $('hearts'), hx = hc.getContext('2d'); let hearts = [];
@@ -2510,6 +2713,201 @@ function stopBgVideo(silent){
 }
 $('vidClose').onclick = closeVideo; $('cineX').onclick = closeVideo;
 $('vbgStop').onclick = () => stopBgVideo(false);
+
+
+/* =====================================================================
+   CASE 7 — liste au Père Noël
+   ===================================================================== */
+const wishEl = $('wish'); const WK = { on: false, items: [], env: 2, dirty: false, saveT: 0, day: 0 };
+const WK_KEY = 'lea-avent-liste';
+function guessName(url){
+  try {
+    const u = new URL(url); const segs = u.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+    const best = segs.filter(s => /[a-zà-ÿ]/i.test(s) && (s.includes('-') || s.includes('_')) && !/^\d+$/.test(s)).sort((a, b) => b.length - a.length)[0];
+    if (!best) return '';
+    let n = best.replace(/\.(html?|php|aspx?)$/i, '').replace(/[-_+]+/g, ' ').replace(/\b(dp|p|prd|product|produit|ref)\b/gi, '').replace(/\s\d{5,}.*$/, '').replace(/\s[a-z]{0,3}\d{4,}\w*$/i, '').trim();
+    n = n.charAt(0).toUpperCase() + n.slice(1); return n.slice(0, 80);
+  } catch(e) { return ''; }
+}
+const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch(e) { return ''; } };
+function wkStore(){ try { localStorage.setItem(WK_KEY, JSON.stringify(WK.items)); } catch(e) {} }
+async function wkLoad(){
+  let local = null; try { local = JSON.parse(localStorage.getItem(WK_KEY) || 'null'); } catch(e) {}
+  if (Array.isArray(local) && local.length) return local;
+  if (TEST) return [];
+  try {
+    const r = await fetch(SUIVI.url + '/rest/v1/rpc/derniere_liste', { method: 'POST', headers: { apikey: SUIVI.cle, 'Content-Type': 'application/json' }, body: '{}' });
+    const j = await r.json(); return Array.isArray(j) ? j : [];
+  } catch(e) { return []; }
+}
+async function wkSave(notify){
+  wkStore(); WK.dirty = false;
+  const n = WK.items.length;
+  if (TEST || estMoi){ $('wkStatus').textContent = notify ? 'Envoyé ✓ (mode test : rien n’est parti)' : 'Enregistré ✓'; return; }
+  try {
+    await fetch(SUIVI.url + '/rest/v1/listes_cadeaux', { method: 'POST', keepalive: true, headers: { apikey: SUIVI.cle, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ contenu: WK.items.slice(0, 60) }) });
+    $('wkStatus').textContent = notify ? 'Envoyé au Père Noël ✓' : 'Enregistré ✓';
+  } catch(e) { $('wkStatus').textContent = 'Enregistré sur ce téléphone. L’envoi réessaiera plus tard.'; }
+  if (notify) track('liste', WK.day, `${n} cadeau${n > 1 ? 'x' : ''}`);
+}
+function wkChanged(){ WK.dirty = true; $('wkStatus').textContent = 'Modification…'; clearTimeout(WK.saveT); WK.saveT = setTimeout(() => wkSave(false), 1500); wkRender(); }
+function wkRender(){
+  const ul = $('wkList'); ul.innerHTML = '';
+  if (!WK.items.length){ ul.innerHTML = '<li class="wk-empty">Ta liste est vide pour l’instant… à toi de jouer ✨</li>'; return; }
+  WK.items.forEach((it, i) => {
+    const li = document.createElement('li'); li.className = 'wk-item';
+    const host = hostOf(it.u);
+    const fav = document.createElement('span'); fav.className = 'wk-fav'; fav.textContent = (host || it.n || '?').charAt(0).toUpperCase();
+    if (host){ const im = new Image(); im.alt = ''; im.onload = () => { fav.textContent = ''; fav.appendChild(im); }; im.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`; }
+    const main = document.createElement('div'); main.className = 'wk-main';
+    const safe = typeof it.u === 'string' && /^https?:\/\//i.test(it.u); const t = document.createElement(safe ? 'a' : 'b'); t.textContent = it.n; if (safe){ t.href = it.u; t.target = '_blank'; t.rel = 'noopener'; }
+    const sm = document.createElement('small'); sm.textContent = [ '❤️'.repeat(it.e || 1), it.p ? it.p + (/€/.test(it.p) ? '' : ' €') : '', host ].filter(Boolean).join(' · ');
+    main.append(t, sm);
+    const acts = document.createElement('div'); acts.className = 'wk-acts';
+    const mk = (label, aria, fn, dis) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-label', aria); b.disabled = !!dis; b.onclick = fn; return b; };
+    acts.append(
+      mk('▲', 'Monter', () => { [WK.items[i - 1], WK.items[i]] = [WK.items[i], WK.items[i - 1]]; wkChanged(); }, i === 0),
+      mk('▼', 'Descendre', () => { [WK.items[i + 1], WK.items[i]] = [WK.items[i], WK.items[i + 1]]; wkChanged(); }, i === WK.items.length - 1),
+      mk('✕', 'Retirer', () => { WK.items.splice(i, 1); wkChanged(); }));
+    const rk = document.createElement('span'); rk.className = 'wk-rank'; rk.textContent = i + 1;
+    li.append(rk, fav, main, acts); ul.appendChild(li);
+  });
+}
+function wkHearts(){ $('wkHearts').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v <= WK.env)); }
+async function showWish(day, content){
+  Object.assign(WK, { on: true, day });
+  $('wkTitle').innerHTML = content.titre || 'Ma liste'; $('wkIntro').textContent = content.intro || ''; $('wkStatus').textContent = '';
+  WK.env = 2; wkHearts();
+  wishEl.hidden = false; wishEl.scrollTop = 0; requestAnimationFrame(() => wishEl.classList.add('on'));
+  $('wkList').innerHTML = '<li class="wk-empty">Chargement…</li>';
+  WK.items = await wkLoad(); wkRender();
+}
+$('wkSearch').addEventListener('submit', (e) => { e.preventDefault(); const q = $('wkQ').value.trim(); if (!q) return; window.open('https://www.google.com/search?tbm=shop&q=' + encodeURIComponent(q), '_blank', 'noopener'); });
+$('wkHearts').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; WK.env = +b.dataset.v; wkHearts(); });
+$('wkUrl').addEventListener('input', () => { const n = guessName($('wkUrl').value.trim()); if (n && !$('wkName').dataset.touched) $('wkName').value = n; });
+$('wkName').addEventListener('input', () => { $('wkName').dataset.touched = '1'; });
+$('wkPaste').onclick = async () => {
+  try { const t = (await navigator.clipboard.readText()).trim(); if (t){ $('wkUrl').value = t; $('wkUrl').dispatchEvent(new Event('input')); } }
+  catch(e) { $('wkUrl').focus(); $('wkStatus').textContent = 'Appuie longuement dans la case « lien » puis « Coller ».'; }
+};
+$('wkAdd').addEventListener('submit', (e) => {
+  e.preventDefault();
+  let u = $('wkUrl').value.trim(); if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u;
+  const n = ($('wkName').value.trim() || guessName(u) || hostOf(u)).slice(0, 90); if (!n) { $('wkName').focus(); return; }
+  if (WK.items.length >= 60) return;
+  WK.items.push({ n, u: u.slice(0, 600), p: $('wkPrice').value.trim().slice(0, 12), e: WK.env });
+  $('wkUrl').value = ''; $('wkName').value = ''; $('wkPrice').value = ''; delete $('wkName').dataset.touched; WK.env = 2; wkHearts();
+  audio.twinkle(); wkChanged();
+});
+$('wkSend').onclick = async () => { clearTimeout(WK.saveT); await wkSave(true); audio.chime(); for (let i = 0; i < 24; i++) setTimeout(() => { const e = document.createElement('span'); e.className = 'emoji'; e.style.position = 'fixed'; e.style.zIndex = 30; e.textContent = ['🎁', '🎅', '✨', '❤️'][i % 4]; e.style.left = (Math.random() * 94) + '%'; e.style.setProperty('--r', ((Math.random() - .5) * 500 | 0) + 'deg'); document.body.appendChild(e); setTimeout(() => e.remove(), 3200); }, i * 50); };
+function closeWish(){
+  if (!WK.on) return; WK.on = false; if (WK.dirty){ clearTimeout(WK.saveT); wkSave(false); }
+  wishEl.classList.remove('on'); setTimeout(() => { wishEl.hidden = true; }, 600); returnHome();
+}
+$('wkClose').onclick = closeWish;
+
+/* =====================================================================
+   CASE 9 — pendu au tableau noir
+   ===================================================================== */
+const hangEl = $('hang'); const HG = { on: false, c: null, word: '', plain: '', found: new Set(), errors: 0, max: 10, over: false, day: 0 };
+const deaccent = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+function showHang(day, content){
+  Object.assign(HG, { on: true, c: content, word: content.mot.toUpperCase(), plain: deaccent(content.mot.toUpperCase()), found: new Set(), errors: 0, over: false, day });
+  $('hangTitle').textContent = content.titre || 'Le pendu'; $('hangDate').textContent = dateLabel(day);
+  $('hangHint').textContent = content.indice || ''; $('hangRes').textContent = ''; $('hangMsg').innerHTML = ''; $('hangSign').textContent = ''; $('hangSign').classList.remove('on');
+  const k = $('hangKeys'); k.innerHTML = '';
+  for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){ const b = document.createElement('button'); b.type = 'button'; b.textContent = ch; b.onclick = () => guess(ch, b); k.appendChild(b); }
+  renderWord();
+  hangEl.hidden = false; hangEl.scrollTop = 0;
+  hangEl.querySelectorAll('.part').forEach(pth => { let L = 200; try { L = Math.ceil(pth.getTotalLength()) + 2; } catch(e) {} pth.style.setProperty('--len', L); pth.classList.remove('on'); });
+  requestAnimationFrame(() => hangEl.classList.add('on'));
+}
+function renderWord(reveal){
+  const w = $('hangWord'); w.innerHTML = '';
+  [...HG.word].forEach((ch, i) => { const s = document.createElement('span'); const show = reveal || HG.found.has(HG.plain[i]); s.textContent = show ? ch : ''; if (show) s.className = 'got'; w.appendChild(s); });
+  $('hangLeft').textContent = HG.over ? '' : `Essais restants : ${HG.max - HG.errors}`;
+}
+function guess(ch, btn){
+  if (HG.over || btn.disabled) return; btn.disabled = true;
+  if (HG.plain.includes(ch)){ HG.found.add(ch); btn.classList.add('ok'); audio.twinkle(); renderWord(); if ([...HG.plain].every(c => HG.found.has(c))) endHang(true); }
+  else { btn.classList.add('ko'); HG.errors++; audio.thud(); const parts = hangEl.querySelectorAll('.part'); parts[HG.errors - 1]?.classList.add('on'); renderWord(); if (HG.errors >= HG.max) endHang(false); }
+}
+function endHang(win){
+  HG.over = true; renderWord(true); $('hangKeys').querySelectorAll('button').forEach(b => b.disabled = true);
+  track(win ? 'pendu_gagne' : 'pendu_perdu', HG.day, `${HG.errors} erreur${HG.errors > 1 ? 's' : ''}`);
+  $('hangRes').textContent = win ? 'Bravo ! 🎓' : 'Perdu… mais tu connaissais la réponse 😉';
+  if (win){ audio.chime(); }
+  const msg = HG.c.message || ''; const el = $('hangMsg'); el.innerHTML = ''; let i = 0; const sp = REDUCED ? 0 : 38;
+  for (const ch of msg){ if (ch === '\n'){ el.appendChild(document.createElement('br')); continue; } const s = document.createElement('span'); s.className = 'ch'; s.textContent = ch; s.style.animationDelay = (900 + i * sp) + 'ms'; el.appendChild(s); i++; }
+  $('hangSign').textContent = CALENDRIER.signature ? '— ' + CALENDRIER.signature : '';
+  setTimeout(() => $('hangSign').classList.add('on'), 1100 + i * sp);
+  setTimeout(() => $('hangMsg').scrollIntoView({ behavior: 'smooth', block: 'center' }), 600);
+}
+function closeHang(){ if (!HG.on) return; HG.on = false; hangEl.classList.remove('on'); setTimeout(() => { hangEl.hidden = true; }, 600); returnHome(); }
+$('hangX').onclick = closeHang;
+addEventListener('keydown', (e) => { if (!HG.on || HG.over || e.ctrlKey || e.metaKey || e.altKey) return; const ch = deaccent(e.key || '').toUpperCase(); if (/^[A-Z]$/.test(ch)){ const b = [...$('hangKeys').children].find(x => x.textContent === ch); if (b) guess(ch, b); } });
+
+/* =====================================================================
+   CASE 10 — sudoku contre la montre
+   ===================================================================== */
+const sudoEl = $('sudo'); const SD = { on: false, c: null, cells: [], vals: [], sel: -1, t0: 0, timer: 0, done: false, started: false, day: 0 };
+const fmtT = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function showSudoku(day, content){
+  Object.assign(SD, { on: true, c: content, sel: -1, done: false, started: false, day });
+  $('sdTitle').innerHTML = content.titre || 'Sudoku'; $('sdClock').textContent = '0:00'; $('sdEnd').hidden = true; $('sdEnd').innerHTML = '';
+  $('sdMine').textContent = content.monTemps ? `Mon temps : 🤫 secret` : '';
+  const g = $('sdGrid'); g.querySelectorAll('.sd-c').forEach(c => c.remove()); SD.cells = []; SD.vals = [...content.grille].map(Number);
+  for (let i = 0; i < 81; i++){
+    const c = document.createElement('div'); const r = Math.floor(i / 9) + 1; const col = i % 9 + 1; c.className = 'sd-c' + (r % 3 === 0 ? ' r' + r : '') + (col % 3 === 0 ? ' c' + col : '') + (SD.vals[i] ? ' given' : '');
+    c.setAttribute('role', 'gridcell'); c.textContent = SD.vals[i] || ''; c.onclick = () => sdSelect(i); g.appendChild(c); SD.cells.push(c);
+  }
+  $('sdStart').hidden = false; g.style.filter = 'blur(10px)';
+  const pad = $('sdPad'); pad.innerHTML = '';
+  for (let n = 1; n <= 9; n++){ const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => sdPut(n); pad.appendChild(b); }
+  const er = document.createElement('button'); er.type = 'button'; er.className = 'erase'; er.textContent = 'Effacer'; er.onclick = () => sdPut(0); pad.appendChild(er);
+  sudoEl.hidden = false; requestAnimationFrame(() => sudoEl.classList.add('on'));
+}
+$('sdGo').onclick = () => {
+  $('sdStart').hidden = true; $('sdGrid').style.filter = ''; SD.started = true; SD.t0 = performance.now();
+  clearInterval(SD.timer); SD.timer = setInterval(() => { $('sdClock').textContent = fmtT((performance.now() - SD.t0) / 1000); }, 250);
+  sdSelect(SD.vals.indexOf(0));
+};
+function sdSelect(i){
+  if (!SD.started || SD.done || i < 0) return; SD.sel = i;
+  const r = Math.floor(i / 9), c = i % 9, v = SD.vals[i];
+  SD.cells.forEach((el, j) => { const rj = Math.floor(j / 9), cj = j % 9; const peer = rj === r || cj === c || (Math.floor(rj / 3) === Math.floor(r / 3) && Math.floor(cj / 3) === Math.floor(c / 3));
+    el.classList.toggle('sel', j === i); el.classList.toggle('peer', peer && j !== i); el.classList.toggle('same', !!v && SD.vals[j] === v && j !== i); });
+}
+function sdPut(n){
+  if (!SD.started || SD.done || SD.sel < 0 || SD.c.grille[SD.sel] !== '0') return;
+  SD.vals[SD.sel] = n; SD.cells[SD.sel].textContent = n || '';
+  SD.cells.forEach((el, j) => { if (SD.c.grille[j] !== '0') return; const v = SD.vals[j]; el.classList.toggle('bad', !!v && sdConflict(j, v)); });
+  sdSelect(SD.sel);
+  if (SD.vals.join('') === SD.c.solution) sdWin();
+}
+function sdConflict(i, v){
+  const r = Math.floor(i / 9), c = i % 9;
+  for (let j = 0; j < 81; j++){ if (j === i || SD.vals[j] !== v) continue; const rj = Math.floor(j / 9), cj = j % 9;
+    if (rj === r || cj === c || (Math.floor(rj / 3) === Math.floor(r / 3) && Math.floor(cj / 3) === Math.floor(c / 3))) return true; }
+  return false;
+}
+function sdWin(){
+  SD.done = true; clearInterval(SD.timer); const sec = (performance.now() - SD.t0) / 1000, mine = SD.c.monTemps; $('sdClock').textContent = fmtT(sec);
+  SD.cells.forEach((el, j) => { el.classList.remove('sel', 'peer', 'same'); el.style.animationDelay = ((Math.floor(j / 9) + j % 9) * 40) + 'ms'; el.classList.add('sd-won'); });
+  audio.chime(); track('sudoku', SD.day, fmtT(sec) + (mine ? (sec < mine ? ' (elle t’a battu !)' : ' (tu as gagné)') : ''));
+  let h, p;
+  if (mine){ const d = Math.round(Math.abs(sec - mine)); h = sec < mine ? `Tu m’as battu ! 🏆` : `Je t’ai battue 😏`; p = `Toi : ${fmtT(sec)} · Moi : ${fmtT(mine)} · écart : ${d} s`; }
+  else if (TEST){ h = `Ton temps : ${fmtT(sec)}`; p = 'Mode test : envoie ce temps à Claude, il deviendra le temps à battre.'; }
+  else { h = `Bravo ! ${fmtT(sec)} ⏱️`; p = 'Je fais la même grille et je te dis qui a gagné 😏'; }
+  const end = $('sdEnd'); end.innerHTML = `<h3>${h}</h3><p>${p}</p>`; end.hidden = false;
+}
+function closeSudoku(){ if (!SD.on) return; SD.on = false; clearInterval(SD.timer); sudoEl.classList.remove('on'); setTimeout(() => { sudoEl.hidden = true; }, 600); returnHome(); }
+$('sdX').onclick = closeSudoku;
+addEventListener('keydown', (e) => {
+  if (!SD.on || !SD.started || SD.done) return;
+  if (/^[1-9]$/.test(e.key)) sdPut(+e.key); else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') sdPut(0);
+  else if (e.key.startsWith('Arrow') && SD.sel >= 0){ e.preventDefault(); const d = { ArrowUp: -9, ArrowDown: 9, ArrowLeft: -1, ArrowRight: 1 }[e.key]; sdSelect(Math.min(80, Math.max(0, SD.sel + d))); }
+});
 
 /* =====================================================================
    LE SHOW — musique, affiche qui danse, maison qui danse

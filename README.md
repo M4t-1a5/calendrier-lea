@@ -73,6 +73,23 @@ Chaque `git push` sur `main` met à jour le site GitHub Pages en une minute envi
 }
 ```
 
+## Case « téléphone + liste au Père Noël » (jour 7)
+
+```js
+7: { type: 'navigateur', titre: 'Ta liste pour le Père Noël',
+     suggestions: ['bague en or', 'parfum femme', 'pull en laine'] }   // idées proposées sous la barre de recherche
+```
+
+- Un téléphone apparaît, « Google » démarre : la recherche passe par la base Supabase (fonctions `lancer_recherche` /
+  `resultat_recherche`, résultats DuckDuckGo affichés à la manière de Google). Léa ne quitte jamais le site.
+- Les pages des boutiques sont lues par la fonction Edge `navigateur` (`supabase/functions/navigateur/index.ts`)
+  et affichées proprement dans le téléphone : photos, prix, description, grille de produits.
+  Les sites qui refusent (Sephora, Pandora…) affichent un message, et on peut quand même les ajouter.
+- Bouton « Ajouter à ma liste », liste classable (glisser ⋮⋮ ou flèches), bouton « Envoyer au Père Noël » → notification.
+- La liste apparaît dans `suivi.html` (section « Sa liste de cadeaux »).
+- Sur la page de test Claude (qui bloque Internet), la recherche montre des exemples. Le vrai test se fait en local
+  avec Live Server (port 5500) ou sur la vraie page à partir du 7 décembre.
+
 ## Suivi des ouvertures
 
 - Sur la vraie page uniquement, chaque visite / ouverture de case / buée essuyée / show est enregistré

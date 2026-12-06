@@ -62,6 +62,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .gifts li.empty{background:none;border:none;padding:0;list-style:none;margin-left:-22px}
 .gifts a{color:var(--ink);font-weight:700}
 .gifts small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.gifts li img{float:left;width:44px;height:44px;object-fit:cover;border-radius:8px;margin-right:10px;background:#fff}
+.gifts li::after{content:"";display:block;clear:both}
 code{font-size:13px;background:#0c1130;border:1px solid var(--line);border-radius:8px;padding:3px 7px;word-break:break-all}
 ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
 a{color:var(--sky)}
@@ -182,7 +184,7 @@ async function load(){
       const g = await fetch(SUIVI.url + '/rest/v1/rpc/derniere_liste', { method: 'POST', headers: { apikey: SUIVI.cle, 'Content-Type': 'application/json' }, body: '{}' });
       const list = await g.json(); const ol = $('gifts'); ol.innerHTML = '';
       if (!Array.isArray(list) || !list.length) ol.innerHTML = '<li class="empty">Pas encore de liste. Elle s\u2019ouvre avec la case 7.</li>';
-      else list.forEach(it => { const li = document.createElement('li'); const ok = typeof it.u === 'string' && /^https?:\/\//i.test(it.u); const t = document.createElement(ok ? 'a' : 'b'); t.textContent = it.n || '?'; if (ok){ t.href = it.u; t.target = '_blank'; t.rel = 'noopener noreferrer'; } const sm = document.createElement('small'); sm.textContent = ['❤️'.repeat(it.e || 1), it.p ? it.p + (/€/.test(it.p) ? '' : ' €') : ''].filter(Boolean).join(' · '); li.append(t, sm); ol.appendChild(li); });
+      else list.forEach(it => { const li = document.createElement('li'); const ok = typeof it.u === 'string' && /^https?:\/\//i.test(it.u); const t = document.createElement(ok ? 'a' : 'b'); t.textContent = it.n || '?'; if (ok){ t.href = it.u; t.target = '_blank'; t.rel = 'noopener noreferrer'; } const sm = document.createElement('small'); const n = parseFloat(String(it.p || '').replace(',', '.')); const prix = isFinite(n) && n > 0 ? n.toLocaleString('fr-FR', { style: 'currency', currency: it.c || 'EUR' }) : ''; let site = it.s || ''; if (!site && ok) try { site = new URL(it.u).hostname.replace(/^www\./, ''); } catch(e) {} sm.textContent = [prix, site].filter(Boolean).join(' · '); const tx = document.createElement('div'); tx.className = 'gtx'; tx.append(t, sm); if (typeof it.i === 'string' && /^https:\/\//i.test(it.i)){ const im = document.createElement('img'); im.src = it.i; im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.onerror = () => im.remove(); li.append(im); } li.append(tx); ol.appendChild(li); });
     } catch(e) {}
     $('login').hidden = true; $('app').hidden = false;
     $('appMsg').textContent = 'Mis à jour à ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ' · actualisation automatique toutes les 30 s';

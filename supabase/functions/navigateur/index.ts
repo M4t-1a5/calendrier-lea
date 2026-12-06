@@ -1,11 +1,13 @@
 // Navigateur du calendrier de Léa : lecture d'une page produit (+ recherche de secours).
 // GET ?url=...     -> infos de la page (titre, images, prix, description, produits, liens)
+// GET ?url=...&full=1 -> pareil + le HTML de la vraie page, nettoyé (sans scripts), pour l'afficher dans le téléphone
 // GET ?q=...&s=0   -> résultats de recherche (DuckDuckGo ; bloqué depuis les serveurs de fonctions, la page passe par la base)
 
 const ALLOWED_ORIGINS = ['https://m4t-1a5.github.io', 'http://localhost:8765', 'http://127.0.0.1:5500', 'http://localhost:5500'];
 const UA_MOBILE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
 const UA_DESKTOP = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
-const MAX_BYTES = 2_500_000;
+const MAX_BYTES = 4_000_000;
+const MAX_HTML = 3_000_000;
 
 function cors(origin: string | null) {
   return {
@@ -130,7 +132,27 @@ function offerOf(p: any) {
   return { price: off.price ?? off.lowPrice ?? '', currency: off.priceCurrency || '' };
 }
 
-async function page(raw: string) {
+// HTML de la vraie page, rendu inoffensif : plus aucun script, cadre, redirection ni gestionnaire d'événement.
+function sanitize(html: string) {
+  let h = html
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<script\b[\s\S]*?<\/script\s*>/gi, '')
+    .replace(/<script\b[^>]*>/gi, '')
+    .replace(/<(iframe|frameset|object|template)\b[\s\S]*?<\/\1\s*>/gi, '')
+    .replace(/<(?:iframe|frame|object|embed|base|portal)\b[^>]*>/gi, '')
+    .replace(/<meta\b[^>]*http-equiv\s*=\s*["']?(?:refresh|content-security-policy|x-frame-options|set-cookie)[^>]*>/gi, '')
+    .replace(/<link\b[^>]*\brel\s*=\s*["']?(?:preload|modulepreload|prefetch|prerender|manifest|serviceworker)\b[^>]*>/gi, '');
+  h = h.replace(/<[a-zA-Z][^>]*>/g, (tag) => tag
+    .replace(/\s(?:on[a-z]+|integrity|crossorigin|nonce)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/gi, '')
+    .replace(/\s(href|src|action|formaction|xlink:href)\s*=\s*(["']?)\s*(?:javascript|vbscript|data:text\/html)[^"'>\s]*\2/gi, ' $1="#"'));
+  return h;
+}
+function textLength(html: string) {
+  const body = html.match(/<body[\s\S]*$/i)?.[0] || html;
+  return strip(body.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<svg[\s\S]*?<\/svg>/gi, ' ').replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')).length;
+}
+
+async function page(raw: string, full = false) {
   const r = await fetchText(raw);
   const base = new URL(r.url);
   const abs = (u: string) => { try { return new URL(decode(u), base).toString(); } catch { return ''; } };
@@ -221,7 +243,13 @@ async function page(raw: string) {
     seen.add(u); links.push({ t, u });
   }
   const isProduct = (!!single || (productUrl && !listingUrl)) && listed.length < 2;
-  return { ok: true, url: r.url, site, title: title.slice(0, 200), description: description.slice(0, 600), images, price: price ? String(price) : '', currency, brand, isProduct, products: listed.slice(0, 24), links };
+  const out: Record<string, unknown> = { ok: true, url: r.url, site, title: title.slice(0, 200), description: description.slice(0, 600), images, price: price ? String(price) : '', currency, brand, isProduct, products: listed.slice(0, 24), links };
+  if (full) {
+    const clean = sanitize(html);
+    out.textLen = textLength(clean);
+    if (clean.length <= MAX_HTML) out.html = clean;
+  }
+  return out;
 }
 
 Deno.serve(async (req) => {
@@ -237,7 +265,7 @@ Deno.serve(async (req) => {
       const s = Math.max(0, Math.min(90, +(u.searchParams.get('s') || 0)));
       return json(await search(q, s), 200, origin, 0);
     }
-    if (target) return json(await page(target), 200, origin);
+    if (target) return json(await page(target, u.searchParams.get('full') === '1'), 200, origin);
     return json({ error: 'paramètre q ou url attendu' }, 400, origin, 0);
   } catch (e) {
     return json({ ok: false, error: String((e as Error).message || e).slice(0, 200) }, 200, origin, 0);

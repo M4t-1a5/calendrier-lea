@@ -82,9 +82,11 @@ Chaque `git push` sur `main` met à jour le site GitHub Pages en une minute envi
 
 - Un téléphone apparaît, « Google » démarre : la recherche passe par la base Supabase (fonctions `lancer_recherche` /
   `resultat_recherche`, résultats DuckDuckGo affichés à la manière de Google). Léa ne quitte jamais le site.
-- Les pages des boutiques sont lues par la fonction Edge `navigateur` (`supabase/functions/navigateur/index.ts`)
-  et affichées proprement dans le téléphone : photos, prix, description, grille de produits.
-  Les sites qui refusent (Sephora, Pandora…) affichent un message, et on peut quand même les ajouter.
+- Les pages des boutiques sont lues par la fonction Edge `navigateur` (`supabase/functions/navigateur/index.ts`) :
+  la vraie page s'affiche dans le téléphone, sans ses scripts, dans un cadre isolé ; chaque lien ou recherche du site
+  reste dans le téléphone. Le bouton « Aa » de la barre d'adresse passe en vue simplifiée (photos, prix, description).
+  Les sites qui ne fonctionnent qu'avec JavaScript (ex. Zara) s'ouvrent directement en vue simplifiée ;
+  ceux qui refusent toute lecture affichent un message, et on peut quand même les ajouter.
 - Bouton « Ajouter à ma liste », liste classable (glisser ⋮⋮ ou flèches), bouton « Envoyer au Père Noël » → notification.
 - La liste apparaît dans `suivi.html` (section « Sa liste de cadeaux »).
 - Sur la page de test Claude (qui bloque Internet), la recherche montre des exemples. Le vrai test se fait en local

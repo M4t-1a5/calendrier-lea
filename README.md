@@ -100,6 +100,23 @@ Chaque `git push` sur `main` met à jour le site GitHub Pages en une minute envi
 - Sur la page de test (Claude ou en local), rien n'est envoyé. Les aperçus utilisent de vrais liens en local,
   des exemples sur la page Claude (qui bloque Internet).
 
+## Case « album photo ancien » (jour 8)
+
+```js
+8: { type: 'album', titre: 'Il était une fois…', sousTitre: 'un album pour Léa',
+     dedicace: "…", fin: { titre: 'À suivre…', message: '…' },
+     photos: [ { src: 'photos/jour8-01.jpg', w: 320, h: 240, date: '2018-11-02', lieu: 'Houilles' }, … ],
+     video: { src: 'videos/jour8.mp4', w: 640, h: 480, date: '', lieu: '', apres: 1 } }   // facultatif
+```
+
+- Un vieux livre en cuir arrive, la couverture s'ouvre toute seule, puis on tourne les pages
+  (flèches, clic sur la page, glisser du doigt ou touches ← →). Sur téléphone, une page à la fois.
+- Sous chaque photo : la date seulement. En touchant une photo : grande photo, date + lieu, bouton « Télécharger »
+  (sur iPhone, il ouvre le menu de partage → « Enregistrer l'image »).
+- `date` : `'AAAA-MM-JJ'`, `'AAAA-MM'`, `'AAAA'` ou un texte libre ; `lieu` vide = rien d'affiché.
+- Les photos sont enregistrées sans leurs métadonnées (pas de coordonnées GPS dans les fichiers publiés).
+- Notifications : quand elle garde une photo, et quand elle arrive à la dernière page.
+
 ## Suivi des ouvertures
 
 - Sur la vraie page uniquement, chaque visite / ouverture de case / buée essuyée / show est enregistré

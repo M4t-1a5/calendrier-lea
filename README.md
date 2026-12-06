@@ -22,6 +22,15 @@ Le site entier tient dans `index.html` ; les photos vont dans `photos/`, les mus
 | `#moi` | Marque l'appareil comme le mien : rien n'est envoyé au suivi. (Ouvrir `suivi.html` fait pareil.) |
 | `#pasmoi` | Retire cette marque, pour tester le suivi de bout en bout. |
 
+## La maison et son décor
+
+- Le Père Noël passe dans le ciel derrière la maison sur son traîneau, avec ses rennes (Rudolph devant, nez rouge),
+  puis repart au loin et revient (un tour ≈ 1 minute). Si on le touche : « Ho ho ho ! », clochettes et looping.
+- Décor : guirlandes de sapin à nœuds rouges, gros nœud sur le toit, sucres d'orge le long de l'allée,
+  cadeaux devant la porte, boîte aux lettres du Père Noël (à toucher aussi), bonhomme de neige et grand sapin (à toucher).
+- Musique d'ambiance : « Vive le vent » jouée par le site lui-même (pas de fichier mp3), avec clochettes de traîneau,
+  basse et petits accords. Le bouton 🔊 la coupe.
+
 ## Ajouter une surprise
 
 Dans `index.html`, tout en haut du script, l'objet `CALENDRIER.cases` :

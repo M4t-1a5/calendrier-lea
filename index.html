@@ -1496,6 +1496,45 @@ SLOTS.forEach(buildCase);
   }
 }
 
+
+/* guirlandes de sapin à nœuds rouges + gros nœud sur le toit */
+{
+  const pts = [], bows = [], balls = [];
+  const swag = (x0, x1, y, z, sag) => {
+    const n = Math.max(6, Math.round(Math.abs(x1 - x0) / .17));
+    for (let i = 0; i <= n; i++){ const t = i / n; pts.push(new THREE.Vector3(lerp(x0, x1, t), y - Math.sin(t * Math.PI) * sag, z)); }
+    balls.push(new THREE.Vector3((x0 + x1) / 2, y - sag - .16, z + .06));
+  };
+  const xs = [-7, -4.15, -1.3], ys = 4.62, zs = .32;
+  for (const sx of [-1, 1]){
+    for (let k = 0; k < 2; k++) swag(sx * xs[k], sx * xs[k + 1], ys, zs, .36);
+    xs.forEach(x => bows.push(new THREE.Vector3(sx * x, ys + .02, zs + .1)));
+    const w = [7.25, 10.1, 12.95];
+    for (let k = 0; k < 2; k++) swag(sx * w[k], sx * w[k + 1], 3.35, -.7, .3);
+    w.forEach(x => bows.push(new THREE.Vector3(sx * x, 3.37, -.6)));
+  }
+  const dummy = new THREE.Object3D();
+  const fir = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.17, 0), new THREE.MeshStandardMaterial({ color: 0x1f5238, roughness: .85, flatShading: true }), pts.length);
+  pts.forEach((p, i) => { dummy.position.copy(p); dummy.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); dummy.scale.setScalar(.8 + rnd() * .5); dummy.updateMatrix(); fir.setMatrixAt(i, dummy.matrix); });
+  fir.castShadow = true; house.add(fir);
+  const bowMat = new THREE.MeshStandardMaterial({ color: 0xc41e36, roughness: .4, emissive: 0x3a0008, emissiveIntensity: .5 });
+  const ballMat = new THREE.MeshStandardMaterial({ color: 0xf2c45e, metalness: .9, roughness: .2, emissive: 0x4a3000, emissiveIntensity: .6 });
+  bows.forEach(p => {
+    for (const s of [-1, 1]){ const b = add(new THREE.SphereGeometry(.13, 10, 8), bowMat, p.x + s * .13, p.y + .02, p.z, house, false); b.scale.set(1.25, .7, .5); b.rotation.z = s * .35; }
+    for (const s of [-1, 1]){ const t = add(new THREE.BoxGeometry(.07, .34, .03), bowMat, p.x + s * .07, p.y - .2, p.z, house, false); t.rotation.z = s * .25; }
+    add(new THREE.SphereGeometry(.06, 8, 6), bowMat, p.x, p.y + .02, p.z + .05, house, false);
+  });
+  balls.forEach(p => add(new THREE.SphereGeometry(.1, 12, 10), ballMat, p.x, p.y, p.z, house, false));
+
+  /* le toit noué comme un cadeau */
+  const rb = new THREE.Group(); rb.position.set(0, 14.95, .7); house.add(rb); liftParts.push(rb);
+  for (const s of [-1, 1]){
+    const loop = add(new THREE.TorusGeometry(.42, .13, 10, 24), bowMat, s * .45, .12, 0, rb, false); loop.scale.set(1.15, .75, .6); loop.rotation.z = s * .3;
+    const tail = add(new THREE.BoxGeometry(.24, .9, .06), bowMat, s * .3, -.45, .05, rb, false); tail.rotation.z = s * .55;
+  }
+  add(new THREE.SphereGeometry(.17, 12, 10), bowMat, 0, .1, .08, rb, false);
+}
+
 /* ---------------- Allée & lanternes ---------------- */
 {
   const stoneMat = new THREE.MeshStandardMaterial({ color: 0x5a5d6e, roughness: .9 });
@@ -1516,6 +1555,56 @@ SLOTS.forEach(buildCase);
       sp.position.set(0, 1.68, 0); sp.scale.setScalar(2.6); g.add(sp);
     }
   }
+}
+
+
+/* sucres d'orge le long de l'allée */
+{
+  const stripes = canvasTex(64, 256, (g) => { g.fillStyle = '#fbf6ee'; g.fillRect(0, 0, 64, 256); g.fillStyle = '#c8172f';
+    for (let y = -64; y < 320; y += 32){ g.beginPath(); g.moveTo(0, y); g.lineTo(64, y + 26); g.lineTo(64, y + 40); g.lineTo(0, y + 14); g.closePath(); g.fill(); } });
+  stripes.wrapS = stripes.wrapT = THREE.RepeatWrapping; stripes.repeat.set(9, 1); stripes.rotation = Math.PI / 2;
+  const caneMat = new THREE.MeshStandardMaterial({ map: stripes, roughness: .35, emissive: 0x220006, emissiveIntensity: .4 });
+  const path = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, .7, 0), new THREE.Vector3(0, 1.2, 0), new THREE.Vector3(.12, 1.42, 0), new THREE.Vector3(.32, 1.47, 0), new THREE.Vector3(.48, 1.34, 0), new THREE.Vector3(.5, 1.14, 0)]);
+  const caneGeo = new THREE.TubeGeometry(path, 40, .075, 10, false);
+  for (const z of [2.6, 8, 14, 20]){
+    for (const s of [-1, 1]){
+      const c = new THREE.Mesh(caneGeo, caneMat); c.position.set(s * 1.55, 0, z); c.rotation.y = s > 0 ? Math.PI : 0; c.castShadow = true; scene.add(c);
+    }
+  }
+}
+
+/* cadeaux au pied de la porte */
+{
+  const cols = [0xb5283a, 0x1f5a48, 0xe9d7b0, 0x26386f, 0xc8963e];
+  [[2.55, 1.5, .62, .2], [3.1, 1.85, .44, -.4], [2.75, 2.15, .36, .7], [-2.6, 1.55, .56, -.3], [-3.15, 1.9, .4, .5]].forEach(([x, z, s, r], i) => {
+    const b = add(new THREE.BoxGeometry(s, s * .85, s), new THREE.MeshStandardMaterial({ color: cols[i % cols.length], roughness: .5 }), x, s * .42, z, scene);
+    b.rotation.y = r;
+    const rib = i % 2 ? M.gold : new THREE.MeshStandardMaterial({ color: 0xc41e36, roughness: .4 });
+    add(new THREE.BoxGeometry(s * 1.02, s * .87, s * .16), rib, 0, 0, 0, b);
+    add(new THREE.BoxGeometry(s * .16, s * .87, s * 1.02), rib, 0, 0, 0, b);
+    for (const k of [-1, 1]){ const l = add(new THREE.TorusGeometry(s * .14, s * .045, 6, 14), rib, k * s * .1, s * .5, 0, b, false); l.rotation.y = Math.PI / 2 + k * .5; }
+    add(new RoundedBoxGeometry(s * 1.04, s * .12, s * 1.04, 2, s * .05), M.snow, 0, s * .47, 0, b, false);
+  });
+}
+
+/* la boîte aux lettres du Père Noël */
+const mailbox = new THREE.Group(); mailbox.position.set(4.1, 0, 7.2); mailbox.rotation.y = -.35; scene.add(mailbox);
+{
+  const red = new THREE.MeshStandardMaterial({ color: 0xc41e36, roughness: .35, emissive: 0x2a0006, emissiveIntensity: .5 });
+  add(new THREE.CylinderGeometry(.08, .1, 1.5, 8), new THREE.MeshStandardMaterial({ color: 0x3b2517 }), 0, .75, 0, mailbox);
+  const box = add(new RoundedBoxGeometry(.6, .5, .95, 3, .12), red, 0, 1.68, 0, mailbox);
+  const top = add(new THREE.CylinderGeometry(.3, .3, .95, 20, 1, false, 0, Math.PI), red, 0, 1.93, 0, mailbox); top.rotation.set(Math.PI / 2, Math.PI / 2, 0);
+  add(new RoundedBoxGeometry(.7, .14, 1.05, 2, .06), M.snow, 0, 2.22, 0, mailbox, false);
+  add(new THREE.BoxGeometry(.34, .05, .02), M.gold, 0, 1.82, .48, mailbox, false);
+  const letter = add(new THREE.BoxGeometry(.3, .2, .02), new THREE.MeshStandardMaterial({ color: 0xfff6e3, roughness: .8 }), 0, 1.9, .49, mailbox, false); letter.rotation.z = .12;
+  add(new THREE.BoxGeometry(.06, .06, .02), red, .02, 1.9, .505, mailbox, false);
+  const flag = new THREE.Group(); flag.position.set(.32, 1.75, -.2); mailbox.add(flag);
+  add(new THREE.BoxGeometry(.03, .5, .05), M.gold, 0, .25, 0, flag, false); add(new THREE.BoxGeometry(.03, .18, .24), M.gold, 0, .45, .12, flag, false);
+  mailbox.userData.flag = flag;
+  const label = canvasTex(256, 96, (g) => { g.fillStyle = '#fff6e3'; g.fillRect(0, 0, 256, 96); g.strokeStyle = '#c8963e'; g.lineWidth = 6; g.strokeRect(6, 6, 244, 84);
+    g.fillStyle = '#b5283a'; g.font = '700 34px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Père Noël', 128, 50); });
+  const sign = add(new THREE.PlaneGeometry(.62, .23), new THREE.MeshStandardMaterial({ map: label, roughness: .7 }), .305, 1.62, 0, mailbox, false); sign.rotation.y = Math.PI / 2;
+  mailbox.traverse(o => { o.userData.easter = 'mailbox'; if (o.isMesh) pickables.push(o); });
 }
 
 /* ---------------- Sapins ---------------- */
@@ -1602,6 +1691,185 @@ const snowman = new THREE.Group(); snowman.position.set(12.5, 0, 8); snowman.rot
     arm.rotation.z = s * -1.0;
   }
   snowman.traverse(o => { o.userData.easter = 'snowman'; if (o.isMesh) pickables.push(o); });
+}
+
+
+/* ---------------- Le Père Noël, son traîneau et ses rennes ---------------- */
+const santa = { g: new THREE.Group(), roll: new THREE.Group(), root: new THREE.Group(), deer: [], u: .0, boost: 0, prevT: new THREE.Vector3(), bank: 0 };
+santa.g.add(santa.roll); santa.roll.add(santa.root); scene.add(santa.g);
+{
+  const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .6, fog: false, ...o });
+  const S = {
+    red: mat(0xd01c32, { emissive: 0x5a0610, emissiveIntensity: .7, roughness: .45 }),
+    seat: mat(0x5a0d18, { roughness: .8 }),
+    gold: mat(0xf2c45e, { metalness: .85, roughness: .25, emissive: 0x6a4500, emissiveIntensity: .8 }),
+    white: mat(0xf6f3ee, { emissive: 0x3a3a48, emissiveIntensity: .6, roughness: .9 }),
+    skin: mat(0xf3c4a4, { emissive: 0x4a2414, emissiveIntensity: .4 }),
+    black: mat(0x18181c, { roughness: .4 }),
+    fur: mat(0x8a5532, { emissive: 0x2a1408, emissiveIntensity: .6, roughness: .85 }),
+    furLight: mat(0xd6b08a, { emissive: 0x2a1c10, emissiveIntensity: .4, roughness: .9 }),
+    antler: mat(0xe3cfac, { emissive: 0x2a2010, emissiveIntensity: .4, roughness: .7 }),
+    sack: mat(0x9a6438, { emissive: 0x24140a, emissiveIntensity: .5, roughness: .95 }),
+    green: mat(0x1f6a4a, { emissive: 0x062a1a, emissiveIntensity: .5 }),
+  };
+  const P = (geo, m, x, y, z, parent) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); parent.add(o); return o; };
+  const sph = (r, w = 14, h = 10) => new THREE.SphereGeometry(r, w, h);
+  const cyl = (r1, r2, h, n = 8) => new THREE.CylinderGeometry(r1, r2, h, n);
+  const R = santa.root;
+
+  /* traîneau (l'avant regarde vers +z) */
+  const prof = new THREE.Shape();
+  prof.moveTo(-1.6, .35); prof.lineTo(1.2, .35); prof.quadraticCurveTo(2.1, .4, 2.2, 1.2); prof.quadraticCurveTo(2.25, 1.75, 1.8, 1.7);
+  prof.quadraticCurveTo(1.5, 1.6, 1.55, 1.2); prof.lineTo(.4, 1.0); prof.lineTo(-.9, 1.1); prof.quadraticCurveTo(-1.4, 1.2, -1.45, 2.0);
+  prof.quadraticCurveTo(-1.55, 2.35, -1.9, 2.15); prof.quadraticCurveTo(-1.85, 1.0, -1.6, .35);
+  const bodyGeo = new THREE.ExtrudeGeometry(prof, { depth: 1.6, bevelEnabled: true, bevelSize: .07, bevelThickness: .07, bevelSegments: 2, curveSegments: 12 });
+  bodyGeo.translate(0, 0, -.8); bodyGeo.rotateY(-Math.PI / 2);
+  P(bodyGeo, S.red, 0, 0, 0, R);
+  P(new THREE.BoxGeometry(1.5, .16, 1.9), S.seat, 0, 1.06, -.3, R);
+  for (const sx of [-1, 1]){
+    const x = sx * .88;
+    const trim = new THREE.CatmullRomCurve3([[-1.6, .4], [0, .4], [1.3, .42], [2.05, .9], [2.15, 1.45], [1.85, 1.68]].map(([z, y]) => new THREE.Vector3(x, y, z)));
+    P(new THREE.TubeGeometry(trim, 30, .05, 6, false), S.gold, 0, 0, 0, R);
+    const run = new THREE.CatmullRomCurve3([[-1.9, .12], [-1.2, -.08], [1.2, -.08], [2.3, .15], [2.75, .7], [2.5, 1.05], [2.2, .85]].map(([z, y]) => new THREE.Vector3(sx * .75, y, z)));
+    P(new THREE.TubeGeometry(run, 40, .07, 8, false), S.gold, 0, 0, 0, R);
+    for (const z of [-1.1, .1, 1.2]) P(cyl(.04, .04, .45), S.gold, sx * .75, .15, z, R);
+  }
+  const lamp = P(sph(.12), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 2.8, 1.2), toneMapped: false, fog: false }), .95, 1.55, 1.85, R);
+  const lampGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture('rgba(255,220,150,.9)', 'rgba(255,160,60,.25)'), blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  lampGlow.scale.setScalar(2.2); lamp.add(lampGlow);
+
+  /* le Père Noël */
+  const body = P(sph(.62, 18, 14), S.red, 0, 1.65, -.35, R); body.scale.set(1, 1.05, .95);
+  P(cyl(.6, .62, .16, 18), S.black, 0, 1.5, -.35, R);
+  P(new THREE.BoxGeometry(.2, .18, .06), S.gold, 0, 1.5, .25, R);
+  P(new THREE.BoxGeometry(.14, .62, .05), S.white, 0, 1.88, .2, R).rotation.x = -.25;
+  P(sph(.3, 16, 12), S.skin, 0, 2.47, -.25, R);
+  const beard = P(sph(.33, 16, 12), S.white, 0, 2.26, -.1, R); beard.scale.set(1, 1.25, .75);
+  for (const s of [-1, 1]){ const m = P(sph(.11), S.white, s * .1, 2.4, .04, R); m.scale.set(1.4, .7, .8); }
+  P(sph(.07), mat(0xf0a090), 0, 2.48, .06, R);
+  for (const s of [-1, 1]) P(sph(.035, 8, 6), S.black, s * .1, 2.58, .0, R);
+  const hat = P(new THREE.ConeGeometry(.31, .8, 16), S.red, 0, 2.95, -.38, R); hat.rotation.x = -.55;
+  const brim = P(new THREE.TorusGeometry(.29, .085, 8, 20), S.white, 0, 2.67, -.27, R); brim.rotation.x = Math.PI / 2 - .2;
+  P(sph(.11), S.white, 0, 3.22, -.62, R);
+  for (const s of [-1, 1]){
+    const arm = P(cyl(.12, .14, .75, 10), S.red, s * .5, 1.78, .02, R); arm.rotation.set(1.05, 0, s * .25);
+    P(cyl(.15, .15, .1, 10), S.white, s * .42, 1.62, .33, R).rotation.set(1.05, 0, s * .25);
+    P(sph(.12), S.black, s * .38, 1.56, .42, R);
+  }
+  /* la hotte */
+  const sack = P(sph(.62, 16, 12), S.sack, 0, 1.6, -1.25, R); sack.scale.set(1.05, 1.1, .9);
+  P(new THREE.TorusGeometry(.26, .05, 6, 16), S.gold, 0, 2.18, -1.3, R).rotation.x = Math.PI / 2;
+  [[S.red, .2, 2.38, -1.25, .3], [S.green, -.18, 2.32, -1.4, .26], [S.gold, .02, 2.45, -1.12, .22]].forEach(([m, x, y, z, s]) => {
+    const b = P(new THREE.BoxGeometry(s, s, s), m, x, y, z, R); b.rotation.set(.3, x * 3, .2);
+  });
+
+  /* les rennes */
+  const legGeoA = cyl(.075, .06, .62, 6), legGeoB = cyl(.055, .045, .58, 6), hoofGeo = cyl(.06, .07, .1, 6);
+  const antlerGeo = cyl(.03, .045, .6, 5), tineGeo = cyl(.022, .03, .3, 5);
+  function reindeer(rudolph){
+    const d = new THREE.Group(), legs = [];
+    const torso = P(sph(.5, 16, 12), S.fur, 0, 1.25, 0, d); torso.scale.set(.72, .72, 1.45);
+    const belly = P(sph(.42, 12, 10), S.furLight, 0, 1.1, .05, d); belly.scale.set(.62, .5, 1.25);
+    const neck = P(cyl(.18, .26, .85, 10), S.fur, 0, 1.72, .62, d); neck.rotation.x = .65;
+    P(new THREE.TorusGeometry(.25, .06, 6, 16), S.red, 0, 1.6, .5, d).rotation.x = Math.PI / 2 + .65;
+    P(sph(.09, 10, 8), S.gold, 0, 1.45, .7, d);
+    const head = P(sph(.27, 14, 10), S.fur, 0, 2.15, 1.0, d); head.scale.set(.85, .85, 1.25);
+    const snout = P(sph(.17, 12, 10), S.furLight, 0, 2.06, 1.3, d); snout.scale.set(.9, .8, 1.1);
+    const nose = P(sph(rudolph ? .1 : .065, 10, 8), rudolph ? new THREE.MeshBasicMaterial({ color: new THREE.Color(5, .35, .3), toneMapped: false, fog: false }) : S.black, 0, 2.08, 1.48, d);
+    if (rudolph){
+      const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture('rgba(255,80,70,1)', 'rgba(255,40,40,.3)'), blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+      gl.scale.setScalar(1.6); nose.add(gl); santa.nose = gl;
+    }
+    for (const s of [-1, 1]){
+      P(sph(.035, 8, 6), S.black, s * .14, 2.24, 1.2, d);
+      const ear = P(new THREE.ConeGeometry(.07, .22, 6), S.fur, s * .2, 2.32, .88, d); ear.rotation.z = -s * 1.1;
+      const ag = new THREE.Group(); ag.position.set(s * .1, 2.34, .92); ag.rotation.set(-.35, 0, -s * .45); d.add(ag);
+      P(antlerGeo, S.antler, 0, .3, 0, ag);
+      const t1 = P(tineGeo, S.antler, s * .1, .32, .06, ag); t1.rotation.set(.5, 0, -s * .7);
+      const t2 = P(tineGeo, S.antler, -s * .02, .52, .1, ag); t2.rotation.set(.8, 0, s * .4);
+    }
+    P(sph(.12, 8, 6), S.white, 0, 1.42, -.72, d);
+    for (const [x, z, front] of [[-.2, .48, 1], [.2, .48, 1], [-.2, -.48, 0], [.2, -.48, 0]]){
+      const hip = new THREE.Group(); hip.position.set(x, 1.05, z); d.add(hip);
+      P(legGeoA, S.fur, 0, -.31, 0, hip);
+      const knee = new THREE.Group(); knee.position.y = -.6; hip.add(knee);
+      P(legGeoB, S.fur, 0, -.28, 0, knee); P(hoofGeo, S.black, 0, -.58, 0, knee);
+      legs.push({ hip, knee, front, side: x > 0 ? 1 : 0 });
+    }
+    return { g: d, legs };
+  }
+  const spots = [[-.62, 4.3], [.62, 4.3], [-.62, 6.9], [.62, 6.9], [0, 9.6]];
+  spots.forEach(([x, z], i) => {
+    const r = reindeer(i === 4); r.g.position.set(x, .1, z); r.x = x; r.z = z; r.ph = i * .9; R.add(r.g); santa.deer.push(r);
+  });
+  /* traits dorés */
+  const link = (a, b) => { const len = a.distanceTo(b), m = P(cyl(.025, .025, len, 5), S.gold, 0, 0, 0, R);
+    m.position.copy(a).lerp(b, .5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); };
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  for (const s of [-1, 1]){
+    link(V(s * .38, 1.58, .45), V(s * .62, 1.6, 4.75));
+    link(V(s * .62, 1.6, 4.75), V(s * .62, 1.6, 7.35));
+    link(V(s * .62, 1.6, 7.35), V(0, 1.6, 10.05));
+    link(V(s * .75, .9, 2.5), V(s * .62, 1.3, 3.75));
+  }
+  R.traverse(o => { if (o.isMesh){ o.userData.easter = 'santa'; pickables.push(o); } });
+  santa.g.scale.setScalar(MOBILE ? 1.35 : 1.15);
+
+  /* trajet : passe dans le ciel derrière la maison, de gauche à droite, puis repart au loin */
+  santa.curve = new THREE.CatmullRomCurve3([
+    V(-95, 16, -20), V(-45, 19.5, -32), V(0, 21.5, -36), V(45, 19.5, -32), V(95, 16, -18),
+    V(120, 28, -75), V(50, 36, -125), V(-50, 38, -125), V(-120, 29, -75)
+  ], true, 'centripetal');
+  santa.len = santa.curve.getLength();
+  santa.u = .94;
+
+  /* traînée de paillettes */
+  const N = 220, pos = new Float32Array(N * 3), life = new Float32Array(N);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aLife', new THREE.BufferAttribute(life, 1));
+  const trail = new THREE.Points(g, new THREE.ShaderMaterial({
+    uniforms: { uPR: { value: renderer.getPixelRatio() } }, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute float aLife; uniform float uPR; varying float vL;
+      void main(){ vL = aLife; vec4 mv = modelViewMatrix * vec4(position, 1.); gl_PointSize = uPR * (260. / -mv.z) * (.35 + aLife); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying float vL; void main(){ vec2 q = gl_PointCoord - .5; float d = length(q);
+      float a = smoothstep(.5, 0., d) * .6 + smoothstep(.08, 0., min(abs(q.x), abs(q.y))) * smoothstep(.5, .1, d) * .7;
+      gl_FragColor = vec4(mix(vec3(1.4, .8, .5), vec3(1.6, 1.4, .9), vL), a * vL); }`
+  }));
+  trail.frustumCulled = false; scene.add(trail);
+  santa.trail = { pos, life, g, i: 0, acc: 0 };
+}
+const _sv = new THREE.Vector3(), _sa = new THREE.Vector3(), _st = new THREE.Vector3();
+function santaTick(dt){
+  santa.boost = Math.max(0, santa.boost - dt * .35);
+  const speed = 10 * (1 + 1.6 * santa.boost + 1.5 * dance.amt);
+  santa.u = (santa.u + dt * speed / santa.len) % 1;
+  santa.curve.getPointAt(santa.u, _sv); santa.curve.getPointAt((santa.u + .003) % 1, _sa);
+  santa.g.position.copy(_sv); santa.g.position.y += Math.sin(time * 1.3) * .5;
+  santa.g.lookAt(_sa.x, _sa.y + Math.sin(time * 1.3) * .5, _sa.z);
+  santa.curve.getTangentAt(santa.u, _st);
+  const turn = santa.prevT.lengthSq() ? (santa.prevT.x * _st.z - santa.prevT.z * _st.x) / Math.max(dt, 1e-3) : 0;
+  santa.prevT.copy(_st);
+  santa.bank = lerp(santa.bank, THREE.MathUtils.clamp(-turn * 6, -.5, .5), 1 - Math.pow(.05, dt));
+  santa.root.rotation.z = santa.bank; santa.root.rotation.x = Math.sin(time * 1.3 + 1) * .04;
+  const gal = time * (9 + 6 * santa.boost);
+  santa.deer.forEach(d => {
+    const p = gal + d.ph;
+    d.g.position.y = .1 + Math.sin(p * 2) * .1; d.g.rotation.x = Math.sin(p * 2 + .6) * .06;
+    d.legs.forEach(l => {
+      const q = p + (l.front ? 0 : Math.PI) + l.side * .35;
+      l.hip.rotation.x = (l.front ? .55 : -.45) + Math.sin(q) * .75;
+      l.knee.rotation.x = l.front ? -.6 - Math.max(0, Math.sin(q + 1.2)) * 1.1 : .3 + Math.max(0, Math.sin(q - 1)) * 1.1;
+    });
+  });
+  if (santa.nose) santa.nose.scale.setScalar(1.4 + .35 * Math.sin(time * 5));
+  /* paillettes derrière le traîneau */
+  const T = santa.trail; T.acc += dt * (REDUCED ? 25 : 70);
+  while (T.acc >= 1){
+    T.acc--; const j = T.i; T.i = (T.i + 1) % T.life.length;
+    _sv.set((Math.random() - .5) * 1.8, Math.random() * .4, -1.9 - Math.random() * .4); santa.root.localToWorld(_sv);
+    T.pos[j*3] = _sv.x; T.pos[j*3+1] = _sv.y; T.pos[j*3+2] = _sv.z; T.life[j] = 1;
+  }
+  for (let j = 0; j < T.life.length; j++){ if (T.life[j] > 0){ T.life[j] = Math.max(0, T.life[j] - dt * .55); T.pos[j*3+1] -= dt * .9; } }
+  T.g.attributes.position.needsUpdate = true; T.g.attributes.aLife.needsUpdate = true;
 }
 
 /* ---------------- Particules ---------------- */
@@ -1698,30 +1966,97 @@ function homePos(out = new THREE.Vector3()){
 }
 computeHome(); ctrl.radius = ctrl.tRadius = ctrl.home;
 
-/* ---------------- Musique : boîte à musique ---------------- */
+/* ---------------- Musique : « Vive le vent », clochettes de traîneau ---------------- */
 const audio = {
   ctx: null, on: true, master: null, timer: null, start: 0, idx: 0, loopLen: 0, events: [],
   init(){
     if (this.ctx) return; const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     const ctx = this.ctx = new C();
-    this.master = ctx.createGain(); this.master.gain.value = 0;
-    const rev = ctx.createConvolver(); const len = ctx.sampleRate * 3.2, buf = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let ch = 0; ch < 2; ch++){ const d = buf.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
-    rev.buffer = buf; const wet = ctx.createGain(); wet.gain.value = .55;
+    this.master = ctx.createGain(); this.master.gain.value = 0; this.master.connect(ctx.destination);
+    const mkRev = (secs, decay) => { const r = ctx.createConvolver(), len = ctx.sampleRate * secs, buf = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++){ const d = buf.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay); }
+      r.buffer = buf; return r; };
+    /* effets sonores (clics, buée…) : grande réverbération, indépendants de la musique */
+    const rev = mkRev(3.2, 3.2), wet = ctx.createGain(); wet.gain.value = .55;
     this.sfx = ctx.createGain(); this.sfx.gain.value = .9;
-    this.master.connect(ctx.destination); this.master.connect(rev); this.sfx.connect(ctx.destination); this.sfx.connect(rev); rev.connect(wet); wet.connect(ctx.destination);
-    const E = 0.29, mel = [[67,3],[69,1],[67,2],[64,6],[67,3],[69,1],[67,2],[64,6],[74,4],[74,2],[71,6],[72,4],[72,2],[67,6],[69,4],[69,2],[72,3],[71,1],[69,2],[67,3],[69,1],[67,2],[64,6],[69,4],[69,2],[72,3],[71,1],[69,2],[67,3],[69,1],[67,2],[64,6],[74,4],[74,2],[77,3],[74,1],[71,2],[72,6],[76,6],[72,3],[67,1],[64,2],[67,3],[65,1],[62,2],[60,12]];
-    let t = 0; mel.forEach(([n, d]) => { this.events.push({ t: t * E, n: n + 12, v: .2, len: d * E }); t += d; });
-    const roots = { C: 48, G: 43, F: 41 }; const prog = 'CCCCGGCCFFCCFFCCGGCCCGCC';
-    for (let b = 0; b < prog.length; b++){ const r = roots[prog[b]]; this.events.push({ t: b * 6 * E, n: r + 12, v: .1, len: 3 * E }); this.events.push({ t: (b * 6 + 3) * E, n: r + 19, v: .07, len: 3 * E }); }
-    this.events.sort((a, b) => a.t - b.t); this.loopLen = (t + 6) * E;
+    this.sfx.connect(ctx.destination); this.sfx.connect(rev); rev.connect(wet); wet.connect(ctx.destination);
+    /* musique : mélodie et accords dans une salle, clochettes et basse plus sèches */
+    this.mel = ctx.createGain(); this.mel.gain.value = 1; this.mel.connect(this.master);
+    const revM = mkRev(2.2, 3.6), wetM = ctx.createGain(); wetM.gain.value = .32;
+    this.mel.connect(revM); revM.connect(wetM); wetM.connect(this.master);
+    this.dry = ctx.createGain(); this.dry.gain.value = 1; this.dry.connect(this.master);
+    const nl = Math.floor(ctx.sampleRate * .5); this.noiseBuf = ctx.createBuffer(1, nl, ctx.sampleRate);
+    { const d = this.noiseBuf.getChannelData(0); for (let i = 0; i < nl; i++) d[i] = Math.random() * 2 - 1; }
+
+    /* « Vive le vent » (Jingle Bells, mélodie du domaine public), arrangement festif */
+    const E = .26; const ev = (t, n, v, k, x) => this.events.push({ t: t * E, n, v, k, x });
+    const verse = [[55,1],[64,1],[62,1],[60,1],[55,3],[55,.5],[55,.5], [55,1],[64,1],[62,1],[60,1],[57,4], [57,1],[65,1],[64,1],[62,1],[59,4], [67,1],[67,1],[65,1],[62,1],[64,4],
+      [55,1],[64,1],[62,1],[60,1],[55,4], [55,1],[64,1],[62,1],[60,1],[57,3],[57,1], [57,1],[65,1],[64,1],[62,1],[67,1],[67,1],[67,1],[67,1], [69,1],[67,1],[65,1],[62,1],[60,2],[67,2]];
+    const jb = [[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4]];
+    const fun = [[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5]];
+    const chorus = [...jb, ...fun, [64,1],[62,1],[62,1],[64,1],[62,2],[67,2], ...jb, ...fun, [67,1],[67,1],[65,1],[62,1],[60,4]];
+    const vChords = ['C','F','G','C','C','F','G','G'], cChords = ['C','C','F','G','C','C','F','GC'];
+    const ROOT = { C: 48, F: 41, G: 43 }, TRI = { C: [60,64,67], F: [60,65,69], G: [59,62,67] };
+    const SC = [0,2,4,5,7,9,11], third = (n) => { const pc = n % 12, o = n - pc; let i = SC.indexOf(pc); if (i < 0) return n - 3; i -= 2; return i < 0 ? o - 12 + SC[i + 7] : o + SC[i]; };
+    let T = 0;
+    const melody = (notes, at, opt = {}) => { let t = at; notes.forEach(([n, d]) => {
+      ev(t, n + 12, opt.v || .2, 'p'); if (opt.harm) ev(t, third(n) + 12, .09, 'p'); if (opt.oct && d >= 1) ev(t, n + 24, .05, 'g'); t += d; }); };
+    const band = (chords, at, bars, opt = {}) => {
+      for (let b = 0; b < bars; b++){
+        const c = chords[b], t0 = at + b * 8;
+        const half = c.length > 1 ? [c[0], c[0], c[1], c[1]] : [c, c, c, c];
+        for (let q = 0; q < 4; q++){
+          const ch = half[q], t = t0 + q * 2;
+          if (q % 2 === 0) ev(t, ROOT[ch] + (q === 2 ? 7 : 0), .3, 'b'); else TRI[ch].forEach(n => ev(t, n, .045, 'c'));
+          if (opt.kick && q % 2 === 0) ev(t, 0, .36, 'k');
+          ev(t, 0, q % 2 ? .1 : .14, 'j'); ev(t + 1, 0, .07, 'j');
+          if (opt.shake) ev(t + 1.5, 0, .05, 'j');
+        }
+      }
+    };
+    band(['C','G'], T, 2, {}); ev(T + 12, 79, .08, 'g'); ev(T + 13, 84, .08, 'g'); ev(T + 14, 88, .08, 'g'); T += 16;
+    melody(verse, T); band(vChords, T, 8, { kick: true }); T += 64;
+    melody(chorus, T, { v: .22 }); band(cChords, T, 8, { kick: true, shake: true }); T += 64;
+    melody(chorus, T, { v: .22, harm: true, oct: true }); band(cChords, T, 8, { kick: true, shake: true }); T += 64;
+    this.events.sort((a, b) => a.t - b.t); this.loopLen = T * E;
   },
-  pluck(midi, time, vol, out = this.master){
+  tone(f, time, vol, dec, parts, type = 'sine', out = this.mel){
+    const ctx = this.ctx;
+    parts.forEach(([m, a]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = f * m;
+      g.gain.setValueAtTime(0, time); g.gain.linearRampToValueAtTime(vol * a, time + .006); g.gain.exponentialRampToValueAtTime(.0001, time + dec / Math.sqrt(m));
+      o.connect(g); g.connect(out); o.start(time); o.stop(time + dec + .1);
+    });
+  },
+  bell(time, vol){
+    const ctx = this.ctx, src = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = this.noiseBuf; src.playbackRate.value = .9 + Math.random() * .2;
+    hp.type = 'highpass'; hp.frequency.value = 6500; g.gain.setValueAtTime(0, time); g.gain.linearRampToValueAtTime(vol, time + .003); g.gain.exponentialRampToValueAtTime(.0001, time + .16);
+    src.connect(hp); hp.connect(g); g.connect(this.dry); src.start(time, Math.random() * .3); src.stop(time + .2);
+    for (let k = 0; k < 3; k++) this.tone(5200 + Math.random() * 3600, time + k * .012, vol * .35, .12, [[1, 1]], 'sine', this.dry);
+  },
+  voice(ev, at){
+    const f = (n) => 440 * Math.pow(2, (n - 69) / 12);
+    if (ev.k === 'j') return this.bell(at, ev.v);
+    if (ev.k === 'b') return this.tone(f(ev.n), at, ev.v, .45, [[1, 1], [2, .25]], 'triangle', this.dry);
+    if (ev.k === 'c') return this.tone(f(ev.n), at, ev.v, .35, [[1, 1], [2, .3], [3, .1]]);
+    if (ev.k === 'g') return this.tone(f(ev.n), at, ev.v, 1.1, [[1, 1], [2.76, .3], [5.4, .1]]);
+    if (ev.k === 'k'){
+      const ctx = this.ctx, o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.setValueAtTime(120, at); o.frequency.exponentialRampToValueAtTime(42, at + .14);
+      g.gain.setValueAtTime(ev.v, at); g.gain.exponentialRampToValueAtTime(.0001, at + .28);
+      o.connect(g); g.connect(this.dry); o.start(at); o.stop(at + .3); return;
+    }
+    this.pluck(ev.n, at, ev.v, this.mel, 1.3);
+  },
+  jingle(){ if (!this.ctx || !this.on) return; const t = this.ctx.currentTime; for (let i = 0; i < 9; i++) this.bell(t + i * .07 + Math.random() * .02, .16 - i * .012);
+    [84, 88, 91].forEach((n, i) => this.pluck(n, t + .1 + i * .09, .1, this.sfx)); },
+  pluck(midi, time, vol, out = this.master, dec = 2.2){
     const ctx = this.ctx, f = 440 * Math.pow(2, (midi - 69) / 12);
     [[1, 1], [2, .32], [3.01, .12], [4.17, .06]].forEach(([m, a]) => {
       const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f * m;
-      g.gain.setValueAtTime(0, time); g.gain.linearRampToValueAtTime(vol * a, time + .006); g.gain.exponentialRampToValueAtTime(.0001, time + 2.2 / Math.sqrt(m));
-      o.connect(g); g.connect(out); o.start(time); o.stop(time + 2.4);
+      g.gain.setValueAtTime(0, time); g.gain.linearRampToValueAtTime(vol * a, time + .006); g.gain.exponentialRampToValueAtTime(.0001, time + dec / Math.sqrt(m));
+      o.connect(g); g.connect(out); o.start(time); o.stop(time + dec + .2);
     });
   },
   play(){
@@ -1734,7 +2069,7 @@ const audio = {
       while (true){
         const ev = this.events[this.idx], at = this.start + loop * this.loopLen + ev.t;
         if (at > now + .4) break;
-        if (at > now - .05) this.pluck(ev.n, at, ev.v);
+        if (at > now - .05) this.voice(ev, at);
         this.idx++; if (this.idx >= this.events.length){ this.idx = 0; loop++; }
       }
     }, 80);
@@ -3176,6 +3511,15 @@ const endPointer = (e) => {
     toast('☃ Le bonhomme de neige te fait un câlin glacé, Léa.');
   } else if (u.easter === 'tree'){
     audio.twinkle(); treeFlash = 1.4; toast('Le sapin s’illumine rien que pour toi ✨', 2400);
+  } else if (u.easter === 'santa'){
+    audio.jingle(); santa.boost = 1;
+    gsap.fromTo(santa.roll.rotation, { z: 0 }, { z: Math.PI * 2, duration: 1.4, ease: 'power2.inOut' });
+    toast(currentDay() >= 7 ? '🎅 Ho ho ho ! Le Père Noël a bien noté ta liste, Léa.' : '🎅 Ho ho ho ! Le Père Noël vérifie si tu es sage, Léa…', 3600);
+  } else if (u.easter === 'mailbox'){
+    audio.twinkle();
+    const f = mailbox.userData.flag; gsap.fromTo(f.rotation, { x: 0 }, { x: -1.5, duration: .35, yoyo: true, repeat: 1, ease: 'power2.out' });
+    gsap.timeline().to(mailbox.position, { y: .25, duration: .18, ease: 'power2.out' }).to(mailbox.position, { y: 0, duration: .4, ease: 'bounce.out' });
+    toast(currentDay() >= 7 ? '📮 Ta lettre est bien arrivée au Pôle Nord ✉️' : '📮 La boîte aux lettres du Père Noël. Ta lettre, ce sera bientôt…', 3200);
   }
 };
 addEventListener('pointerup', endPointer); addEventListener('pointercancel', endPointer);
@@ -3223,6 +3567,8 @@ function tick(){
     s.position.set(4.2 + t * 4 + Math.sin(t * 6 + time * .3) * .5, 15.3 + t * 11, -6 - t * 2);
     s.scale.setScalar(.8 + t * 5); s.material.opacity = Math.sin(t * Math.PI) * .35;
   }
+
+  santaTick(dt);
 
   const today = currentDay();
   const tc = (today >= 1 && today <= 24 && !opened.has(today)) ? CASES[today] : null;

@@ -10,7 +10,7 @@ Le site entier tient dans `index.html` ; les photos vont dans `photos/`, les mus
 | **Vraie page de Léa** | https://m4t-1a5.github.io/calendrier-lea/ | Le lien envoyé à Léa. Chaque case ne s'ouvre qu'à sa date, sans exception. | Léa (et toute personne qui a le lien) |
 | **Page de test** | https://claude.ai/artifact/9XFGFNYBuWQ2P1Kx3mvNXS | Même code, en mode test : barre rose pour tout débloquer, simuler une date, refermer les cases. N'envoie rien au suivi. | Moi seul (privé sur claude.ai) |
 | **Tableau de suivi** | https://m4t-1a5.github.io/calendrier-lea/suivi.html | Les cases ouvertes par Léa, quand, et l'historique. Mot de passe requis (pas dans le code). | Moi, avec le mot de passe |
-| **Test en local** | Live Server dans VS Code | Mode test, comme la page Claude. | Moi |
+| **Test en local** | `python3 -m http.server 5500` puis http://localhost:5500 | Mode test, comme la page Claude. | Moi |
 | **Notifications** | App **ntfy**, sujet indiqué dans `suivi.html` | Alerte quand Léa arrive, ouvre une case, finit une surprise. | Moi |
 | **Base de données** | Supabase, projet « calendrier-lea » (organisation Inkarelle) | Stocke l'historique des ouvertures. | Moi |
 
@@ -40,9 +40,9 @@ cases: {
 
 ## Tester
 
-- En local : ouvre le dossier dans VS Code, installe l'extension **Live Server**, clic droit sur `index.html` → *Open with Live Server*.
+- En local : dans le Terminal, dans le dossier du projet, lance `python3 -m http.server 5500`, puis ouvre http://localhost:5500.
   (Ouvrir le fichier en double-clic ne marche pas : les modules et photos exigent un petit serveur.)
-- Partout sauf sur le site github.io (Live Server, page Claude privée), le site est en **mode test** : une barre rose permet de tout débloquer, de simuler une date et de refermer toutes les cases.
+- Partout sauf sur le site github.io (en local, page Claude privée), le site est en **mode test** : une barre rose permet de tout débloquer, de simuler une date et de refermer toutes les cases.
 - Sur le site github.io (la vraie page de Léa), aucune case ne s'ouvre avant sa date, sans exception.
 - Chaque case s'ouvre à minuit le jour J (heure de l'appareil). Les cases ouvertes sont mémorisées dans le navigateur.
 
@@ -76,21 +76,20 @@ Chaque `git push` sur `main` met à jour le site GitHub Pages en une minute envi
 ## Case « téléphone + liste au Père Noël » (jour 7)
 
 ```js
-7: { type: 'navigateur', titre: 'Ta liste pour le Père Noël',
-     suggestions: ['bague en or', 'parfum femme', 'pull en laine'] }   // idées proposées sous la barre de recherche
+7: { type: 'liste', titre: 'Ta liste pour le Père Noël' }
 ```
 
-- Un téléphone apparaît, « Google » démarre : la recherche passe par la base Supabase (fonctions `lancer_recherche` /
-  `resultat_recherche`, résultats DuckDuckGo affichés à la manière de Google). Léa ne quitte jamais le site.
-- Les pages des boutiques sont lues par la fonction Edge `navigateur` (`supabase/functions/navigateur/index.ts`) :
-  la vraie page s'affiche dans le téléphone, sans ses scripts, dans un cadre isolé ; chaque lien ou recherche du site
-  reste dans le téléphone. Le bouton « Aa » de la barre d'adresse passe en vue simplifiée (photos, prix, description).
-  Les sites qui ne fonctionnent qu'avec JavaScript (ex. Zara) s'ouvrent directement en vue simplifiée ;
-  ceux qui refusent toute lecture affichent un message, et on peut quand même les ajouter.
-- Bouton « Ajouter à ma liste », liste classable (glisser ⋮⋮ ou flèches), bouton « Envoyer au Père Noël » → notification.
-- La liste apparaît dans `suivi.html` (section « Sa liste de cadeaux »).
-- Sur la page de test Claude (qui bloque Internet), la recherche montre des exemples. Le vrai test se fait en local
-  avec Live Server (port 5500) ou sur la vraie page à partir du 7 décembre.
+- Un téléphone apparaît avec « Ma liste au Père Noël ». Léa colle le lien de chaque chose qui lui fait envie
+  (n'importe quel site, même un message copié avec le lien dedans), avec un petit mot facultatif (taille, couleur…).
+- L'aperçu (nom, photo, prix) est lu automatiquement par la fonction Edge `navigateur`
+  (`supabase/functions/navigateur/index.ts`). Si un site refuse d'être lu, le cadeau garde le nom du site,
+  et Léa peut le renommer avec ✎. Le lien est toujours enregistré.
+- Elle classe sa liste (glisser ⋮⋮ ou flèches ▲▼), puis « Envoyer au Père Noël 🎅 » → notification,
+  et un **montage** s'affiche : toutes ses envies en collage, la n°1 en grand avec 👑. Le bouton ✨ montre le montage à tout moment.
+- Chaque modification est enregistrée (table `listes_cadeaux`). Dans `suivi.html`, section « Sa liste de cadeaux » :
+  le même montage classé, avec photos, prix, petits mots et liens cliquables pour choisir.
+- Sur la page de test (Claude ou en local), rien n'est envoyé. Les aperçus utilisent de vrais liens en local,
+  des exemples sur la page Claude (qui bloque Internet).
 
 ## Suivi des ouvertures
 

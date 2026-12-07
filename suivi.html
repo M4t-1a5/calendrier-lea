@@ -57,6 +57,21 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .feed .t{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .feed .d{font-size:12px;color:var(--muted)}
 .empty{color:var(--muted);font-size:14px}
+/* duel de sudoku : même décor que la case 9 */
+.sdk-ov{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto;
+  background:radial-gradient(ellipse 90% 60% at 50% 0%,#2b3a7c 0%,#121842 45%,#060818 100%);
+  padding:calc(env(safe-area-inset-top,0px) + 64px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 18px) max(16px,env(safe-area-inset-left,0px))}
+.sdk-ov[hidden]{display:none}
+.sdk-ov .x{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:max(16px,env(safe-area-inset-right,0px));padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.sdk-wrap{width:min(100%,460px,calc(100svh - 330px));min-width:min(100%,300px);margin:auto 0}
+.sdk-top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.sdk-top div{padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+.sdk-top small{display:block;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.sdk-top b{font-family:var(--display);font-size:30px;line-height:1.05;font-variant-numeric:tabular-nums}
+.sdk-top div+div{text-align:right;border-color:rgba(242,199,110,.45)}
+.sdk-done{width:min(100%,420px);margin:auto 0;text-align:center}
+.sdk-done h3{margin:0;font-family:var(--display);font-size:48px;line-height:1}
+.sdk-done b.t{display:block;margin:18px 0 8px;font-family:var(--display);font-size:56px;color:var(--gold);font-variant-numeric:tabular-nums}
 .gifts{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px}
 .gifts li{position:relative;padding:8px 8px 10px;background:#0c1130;border:1px solid var(--line);border-radius:12px}
 .gifts li.first{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:14px;align-items:center;border-color:#f2c76e}
@@ -112,6 +127,14 @@ a{color:var(--sky)}
     </section>
 
     <section>
+      <h2>🧩 Duel de Sudoku · case 9</h2>
+      <p class="msg" style="margin-top:0">Fais la grille de la case 9 <b>une seule fois</b>, chrono en main : c'est exactement la même grille et le même écran que Léa. Ton temps est enregistré automatiquement, et elle ne le découvre qu'à la toute fin de sa partie.</p>
+      <div class="stats" style="grid-template-columns:1fr;margin-top:12px"><div class="stat"><b id="sdkMine">…</b><span>ton temps à battre</span></div></div>
+      <div class="row" style="margin-top:12px"><button id="sdkGo" type="button">Lancer mon chrono</button></div>
+      <p class="msg" id="sdkMsg"></p>
+    </section>
+
+    <section>
       <h2>Activité récente</h2>
       <ul class="feed" id="feed"></ul>
       <div class="row" style="margin-top:12px"><button class="ghost" id="refresh" type="button">Actualiser</button><button class="ghost" id="logout" type="button">Oublier le mot de passe</button></div>
@@ -135,7 +158,21 @@ a{color:var(--sky)}
   </section>
 </main>
 
-<script>
+<div class="sdk-ov" id="sdkOv" hidden role="dialog" aria-modal="true" aria-label="Ton chrono de sudoku">
+  <button class="x ghost" id="sdkX" type="button">Abandonner</button>
+  <div class="sdk-wrap" id="sdkJeu">
+    <div class="sdk-top"><div><small>Ton chrono</small><b id="sdkChrono">0:00</b></div><div><small>Léa</small><b>pas encore</b></div></div>
+    <div id="sdkHost"></div>
+  </div>
+  <div class="sdk-done" id="sdkDone" hidden>
+    <h3>Grille terminée</h3>
+    <b class="t" id="sdkTemps"></b>
+    <p class="msg" id="sdkEtat" style="font-size:15px"></p>
+    <div class="row" style="justify-content:center;margin-top:18px"><button id="sdkRetry" type="button" hidden>Réessayer l'envoi</button><button class="ghost" id="sdkClose" type="button">Fermer</button></div>
+  </div>
+</div>
+
+<script type="module">
 const SUIVI = { url: 'https://xxlheocrcbldjgbwyfqg.supabase.co', cle: 'sb_publishable__Z0UXxUQzQBNdbS_CrPeMA_E9pkyHJS', ntfy: 'cal-lea-ksxs2gsthao4s54x' };
 const YEAR = 2026;
 const $ = (id) => document.getElementById(id);
@@ -157,7 +194,8 @@ const LABEL = {
   liste: ['🎁', 'a envoyé sa liste au Père Noël (case'],
   pendu_gagne: ['🔤', 'a gagné au pendu (case'],
   pendu_perdu: ['🔤', 'a perdu au pendu (case'],
-  sudoku: ['🔢', 'a fini le sudoku (case'],
+  sudoku_debut: ['⏱️', 'a lancé le chrono du duel de sudoku (case'],
+  sudoku: ['🧩', 'a fini le duel de sudoku (case'],
   video_vue: ['🎬', 'a vu la vidéo du siècle en entier (case'],
   quiz_0: ['🧮', 'a eu 0/3 au quiz de maths (case'],
   quiz_1: ['🧮', 'a eu 1/3 au quiz de maths (case'],
@@ -182,7 +220,7 @@ async function load(){
       if (r.status === 401 || r.status === 403 || r.status === 400){ store.del('lea-suivi-cle'); showLogin('Mot de passe incorrect. Réessaie.'); return; }
       throw new Error('HTTP ' + r.status);
     }
-    render(await r.json());
+    render(await r.json()); sdkLoad();
     try {
       const g = await fetch(SUIVI.url + '/rest/v1/rpc/derniere_liste', { method: 'POST', headers: { apikey: SUIVI.cle, 'Content-Type': 'application/json' }, body: '{}' });
       const list = await g.json(); const ol = $('gifts'); ol.innerHTML = '';
@@ -225,7 +263,7 @@ function render(rows){
     const first = list.find(e => e.evenement === 'ouverture') || list.find(e => e.evenement === 'revu');
     const el = document.createElement('div'); el.className = 'case';
     let badge = '';
-    if (list.some(e => e.evenement === 'quiz_3')) badge = '🏆'; else if (list.some(e => e.evenement.startsWith('quiz_'))) badge = '🧮'; else if (list.some(e => e.evenement === 'histoire_fin')) badge = '📖'; else if (list.some(e => e.evenement === 'show_fin')) badge = '💃'; else if (list.some(e => e.evenement === 'buee')) badge = '🚿';
+    if (list.some(e => e.evenement === 'quiz_3')) badge = '🏆'; else if (list.some(e => e.evenement.startsWith('quiz_'))) badge = '🧮'; else if (list.some(e => e.evenement === 'histoire_fin')) badge = '📖'; else if (list.some(e => e.evenement === 'show_fin')) badge = '💃'; else if (list.some(e => e.evenement === 'sudoku')) badge = '🧩'; else if (list.some(e => e.evenement === 'buee')) badge = '🚿';
     if (first){ el.classList.add('open'); el.innerHTML = `${i}<small>${first.d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} ${first.d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</small>${badge ? `<i>${badge}</i>` : ''}`;
       const revus = list.filter(e => e.evenement === 'revu').length; el.title = `Ouverte ${fmtTime(first.d)}${revus ? ` · revue ${revus} fois` : ''}`; }
     else if (i <= t){ el.classList.add('waiting'); el.innerHTML = `${i}<small>à ouvrir</small>`; }
@@ -237,7 +275,7 @@ function render(rows){
   for (const e of ev.slice(0, 60)){
     const [icon, txt] = LABEL[e.evenement] || ['•', e.evenement];
     const li = document.createElement('li');
-    li.innerHTML = `<span>${icon}</span><span>Léa ${txt}${e.jour ? ' <b>' + e.jour + '</b>' : ''}${(['histoire_fin','video_vue','liste','pendu_gagne','pendu_perdu','sudoku'].includes(e.evenement) || e.evenement.startsWith('quiz_')) ? ')' : ''}${e.detail ? ' · <b>' + e.detail.replace(/[<>&]/g, '') + '</b>' : ''}<br><span class="d">${e.appareil || ''}</span></span><span class="t" title="${fmtTime(e.d)}">${fmtShort(e.d)}<br>${ago(e.d)}</span>`;
+    li.innerHTML = `<span>${icon}</span><span>Léa ${txt}${e.jour ? ' <b>' + e.jour + '</b>' : ''}${(['histoire_fin','video_vue','liste','pendu_gagne','pendu_perdu','sudoku','sudoku_debut'].includes(e.evenement) || e.evenement.startsWith('quiz_')) ? ')' : ''}${e.detail ? ' · <b>' + e.detail.replace(/[<>&]/g, '') + '</b>' : ''}<br><span class="d">${e.appareil || ''}</span></span><span class="t" title="${fmtTime(e.d)}">${fmtShort(e.d)}<br>${ago(e.d)}</span>`;
     f.appendChild(li);
   }
 }
@@ -253,6 +291,59 @@ $('testNotif').onclick = async () => {
     $('notifMsg').textContent = r.ok ? 'Notification envoyée. Tu devrais la recevoir dans quelques secondes.' : 'Le service de notification a répondu une erreur (' + r.status + ').';
   } catch(e) { $('notifMsg').textContent = 'Impossible de joindre le service de notification. Vérifie ta connexion.'; }
 };
+/* ---------- Duel de sudoku : ton chrono (même grille et même écran que la case 9) ---------- */
+const SDK_KEY = 'lea-suivi-duel';
+const sdkGet = () => { try { return JSON.parse(store.get(SDK_KEY)) || {}; } catch(e) { return {}; } };
+const sdkSet = (o) => store.set(SDK_KEY, JSON.stringify(o));
+let SDK = { mine: null, jeu: null, mod: null };
+const sdkMod = () => SDK.mod ||= import('./sudoku.js?v=1');
+async function rpc(name, body){
+  const r = await fetch(SUIVI.url + '/rest/v1/rpc/' + name, { method: 'POST', headers: { apikey: SUIVI.cle, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => null); if (!r.ok) throw new Error(j?.message || 'HTTP ' + r.status); return j;
+}
+async function sdkLoad(){
+  const M = await sdkMod();
+  try { SDK.mine = await rpc('sudoku_temps', {}); } catch(e) {}
+  $('sdkMine').textContent = typeof SDK.mine === 'number' ? M.fmt(SDK.mine, true) : 'pas encore enregistré';
+  const st = sdkGet();
+  $('sdkGo').textContent = st.attente ? 'Envoyer mon temps (' + M.fmt(st.attente, true) + ')' : st.debut ? 'Reprendre mon chrono (il tourne toujours)' : typeof SDK.mine === 'number' ? 'Refaire mon chrono (remplace l’ancien)' : 'Lancer mon chrono';
+}
+async function sdkEnvoyer(ms){
+  const M = await sdkMod();
+  $('sdkJeu').hidden = true; $('sdkDone').hidden = false; $('sdkX').hidden = true;
+  $('sdkTemps').textContent = M.fmt(ms, true); $('sdkEtat').textContent = 'Enregistrement…'; $('sdkRetry').hidden = true;
+  try {
+    await rpc('sudoku_record', { cle: store.get('lea-suivi-cle'), ms, appareil: /iPhone|iPad/i.test(navigator.userAgent) ? 'iPhone' : /Android/i.test(navigator.userAgent) ? 'Android' : 'ordinateur' });
+    sdkSet({}); $('sdkEtat').textContent = 'Enregistré ✓ C’est le temps que Léa devra battre. Elle ne le verra qu’à la fin de sa partie.';
+  } catch(e) {
+    sdkSet({ attente: ms }); $('sdkRetry').hidden = false;
+    $('sdkEtat').textContent = 'Pas encore enregistré (' + e.message + '). Ton temps est gardé sur cet appareil : réessaie l’envoi.';
+  }
+  sdkLoad();
+}
+async function sdkJouer(st){
+  const M = await sdkMod();
+  $('sdkOv').hidden = false; $('sdkJeu').hidden = false; $('sdkDone').hidden = true; $('sdkX').hidden = false;
+  SDK.jeu?.detruire();
+  SDK.jeu = M.creerSudoku($('sdkHost'), { grille: 'duel', debut: st.debut, valeurs: st.v, chrono: $('sdkChrono'),
+    onChange: (v) => sdkSet({ ...sdkGet(), v }), onFini: (ms) => { SDK.jeu?.detruire(); SDK.jeu = null; sdkEnvoyer(ms); } });
+}
+$('sdkGo').onclick = async () => {
+  const M = await sdkMod(), st = sdkGet();
+  if (st.attente){ $('sdkOv').hidden = false; return sdkEnvoyer(st.attente); }
+  if (st.debut) return sdkJouer(st);
+  if (typeof SDK.mine === 'number' && !confirm('Refaire ton chrono ? Ton temps actuel (' + M.fmt(SDK.mine, true) + ') sera remplacé par le nouveau.')) return;
+  $('sdkOv').hidden = false; $('sdkJeu').hidden = true; $('sdkDone').hidden = true; $('sdkX').hidden = true;
+  await M.compteARebours();
+  const s2 = { debut: Date.now() }; sdkSet(s2); sdkJouer(s2);
+};
+$('sdkX').onclick = () => {
+  if (!confirm('Abandonner ? Ce chrono ne sera pas enregistré.')) return;
+  SDK.jeu?.detruire(); SDK.jeu = null; sdkSet({}); $('sdkOv').hidden = true; sdkLoad();
+};
+$('sdkRetry').onclick = () => { const st = sdkGet(); if (st.attente) sdkEnvoyer(st.attente); };
+$('sdkClose').onclick = () => { $('sdkOv').hidden = true; };
+
 if (store.get('lea-suivi-cle')) load();
 setInterval(() => { if (!$('app').hidden) load(); }, 30000);
 </script>

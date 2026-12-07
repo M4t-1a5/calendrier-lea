@@ -117,6 +117,18 @@ Chaque `git push` sur `main` met à jour le site GitHub Pages en une minute envi
 - Les photos sont enregistrées sans leurs métadonnées (pas de coordonnées GPS dans les fichiers publiés).
 - Notifications : quand elle garde une photo, et quand elle arrive à la dernière page.
 
+## Case « duel de Sudoku » (jour 9)
+
+Léa fait un sudoku très facile (2 à 3 minutes) contre la montre, et doit battre **ton** temps, qu'elle ne découvre qu'à la fin.
+
+1. **Avant le 9 décembre**, ouvre `suivi.html`, connecte-toi, puis bloc « 🧩 Duel de Sudoku » → **Lancer mon chrono**. C'est exactement la même grille et le même écran que Léa. À la fin, ton temps est enregistré automatiquement dans la base de suivi (protégé par le mot de passe du suivi).
+2. Fais-le **une seule fois** et ne regarde pas la case 9 sur le vrai site avant : tu découvrirais la grille. « Refaire mon chrono » remplace l'ancien temps.
+3. Le 9, Léa lit la règle, lance le chrono (3, 2, 1…), remplit la grille, puis découvre les deux temps avec un petit suspense. Le chrono continue de tourner si elle ferme la case. Tu reçois une notification au départ et à l'arrivée.
+
+Réglages dans `CALENDRIER.cases[9]` : textes (`regles`, `victoire`, `defaite`…) et `tempsSecours` (ton temps en millisecondes, utilisé seulement si la base est injoignable).
+La grille est dans `sudoku.js` (`GRILLES.duel`) : ne la change plus une fois ton temps enregistré.
+Sur la page de test, la case 9 utilise une **grille d'entraînement** différente, pour que tu puisses essayer sans te dévoiler la vraie.
+
 ## Suivi des ouvertures
 
 - Sur la vraie page uniquement, chaque visite / ouverture de case / buée essuyée / show est enregistré

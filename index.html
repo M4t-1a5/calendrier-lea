@@ -718,6 +718,95 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
 .duel-verdict small{display:block;margin-top:12px;font-family:var(--ui);font-weight:400;font-size:16px;line-height:1.5;color:#e8ecff}
 .duel-verdict.on{opacity:1;transform:none}
 .duel-again{margin-top:22px;padding:12px 20px;font:600 14px var(--ui);color:#fff;background:transparent;border:1px solid rgba(255,255,255,.3);border-radius:999px;cursor:pointer}
+/* ---------- Case 12 · Moche Match ---------- */
+.mm{position:fixed;inset:0;z-index:19;opacity:0;transition:opacity .7s;color:#fff;font-family:var(--ui);overflow:hidden;
+  background:radial-gradient(120% 70% at 85% 0%,rgba(255,92,120,.28),transparent 60%),radial-gradient(90% 60% at 0% 100%,rgba(255,150,80,.22),transparent 60%),#160a12;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(16px,env(safe-area-inset-left,0px))}
+.mm.on{opacity:1}
+.mm.fin{overflow:hidden auto}
+.mm-x{position:fixed;z-index:6;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(16px,env(safe-area-inset-right,0px));padding:10px 18px;font:600 14px var(--ui);color:#fff;
+  background:rgba(40,16,28,.62);border:1px solid rgba(255,255,255,.22);border-radius:999px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.mm-logo{display:inline-flex;align-items:center;gap:8px;font:800 30px/1 var(--ui);letter-spacing:-.03em}
+.mm-logo svg{width:1.05em;height:1.05em;filter:drop-shadow(0 4px 12px rgba(255,80,110,.45))}
+.mm-logo i{font-style:normal;background:linear-gradient(90deg,#ff5c86,#ff9b57);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mm-logo.sm{font-size:21px}
+.mm-screen{position:absolute;inset:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(16px,env(safe-area-inset-left,0px));
+  display:none;flex-direction:column;align-items:center}
+.mm[data-v="intro"] .mm-intro,.mm[data-v="app"] .mm-app{display:flex}
+.mm[data-v="fin"] .mm-fin{display:flex}
+.mm-intro{justify-content:center;text-align:center;gap:18px}
+.mm-intro .mm-logo{font-size:clamp(40px,11vw,56px)}
+.mm-kick{margin:0;font-size:12px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:#ffb0c2}
+.mm-tag{margin:0;max-width:30ch;font-size:clamp(17px,4.4vw,20px);line-height:1.4;color:#f6dfe6}
+.mm-rules{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:12px;text-align:left;width:min(100%,340px)}
+.mm-rules li{display:flex;align-items:center;gap:14px;font-size:15px;line-height:1.35;color:#f1e4e8}
+.mm-rules b{color:#fff}
+.mm-ic{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.mm-ic svg{width:20px;height:20px}
+.mm-go{margin-top:10px;padding:16px 34px;border:0;border-radius:999px;font:700 17px var(--ui);color:#fff;cursor:pointer;
+  background:linear-gradient(90deg,#ff4f7b,#ff8c55);box-shadow:0 12px 30px rgba(255,80,110,.4);animation:mmPulse 2.2s ease-in-out infinite}
+@keyframes mmPulse{50%{transform:scale(1.04)}}
+.mm-app{gap:10px}
+.mm-top{width:min(100%,440px);height:44px;display:flex;align-items:center;flex:none}
+.mm-deck{position:relative;flex:1;min-height:0;width:min(100%,440px);container-type:size}
+.mm-card{position:absolute;left:50%;top:50%;width:min(100cqw,75cqh);height:min(100cqh,133.33cqw);border-radius:22px;overflow:hidden;background:#2a1820;
+  transform:translate(-50%,-50%);box-shadow:0 18px 40px rgba(0,0,0,.45);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform}
+.mm-card.next{transform:translate(-50%,-50%) scale(.94) translateY(14px);filter:brightness(.7);transition:transform .35s,filter .35s;cursor:default}
+.mm-card.drag{cursor:grabbing}
+.mm-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.mm-card .mm-grad{position:absolute;inset:auto 0 0 0;height:58%;background:linear-gradient(180deg,transparent,rgba(10,4,8,.55) 35%,rgba(10,4,8,.92))}
+.mm-info{position:absolute;left:0;right:0;bottom:0;padding:18px 18px 20px;text-align:left}
+.mm-info h3{margin:0;font:800 clamp(23px,6.2vw,28px)/1.1 var(--ui);letter-spacing:-.02em;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+.mm-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin:6px 0 0;font-size:13.5px;color:#f4dce3}
+.mm-meta .pct{color:#ffd27a;font-weight:700}
+.mm-bio{margin:8px 0 0;font-size:15px;line-height:1.4;color:#fff}
+.mm-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mm-tags span{padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mm-num{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:4px}
+.mm-num i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.35)}
+.mm-num i.on{background:#fff}
+.mm-stamp{position:absolute;top:44px;padding:6px 14px;border:4px solid;border-radius:10px;font:900 clamp(26px,7vw,36px)/1 var(--ui);letter-spacing:.04em;opacity:0;pointer-events:none;text-shadow:0 2px 8px rgba(0,0,0,.25)}
+.mm-stamp.yes{left:20px;color:#3ee08a;border-color:#3ee08a;transform:rotate(-14deg)}
+.mm-stamp.no{right:20px;color:#ff4f6d;border-color:#ff4f6d;transform:rotate(14deg)}
+.mm-stamp.star{left:50%;top:auto;bottom:38%;color:#4fb6ff;border-color:#4fb6ff;transform:translateX(-50%) rotate(-6deg);white-space:nowrap;font-size:clamp(22px,6vw,30px)}
+.mm-meta2{flex:none;display:flex;justify-content:space-between;width:min(100%,440px);font-size:13px;color:#d9c3ca;padding:0 4px}
+.mm-btns{flex:none;display:flex;align-items:center;justify-content:center;gap:clamp(14px,4.5vw,22px);padding-bottom:4px}
+.mm-b{position:relative;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;background:#fff;box-shadow:0 10px 24px rgba(0,0,0,.35);
+  transition:transform .15s,opacity .2s;-webkit-tap-highlight-color:transparent}
+.mm-b:active{transform:scale(.9)}
+.mm-b svg{width:28px;height:28px}
+.mm-b.sm{width:48px;height:48px}.mm-b.sm svg{width:20px;height:20px}
+.mm-b:disabled{opacity:.35;cursor:default}
+.mm-b small{position:absolute;right:-2px;top:-2px;min-width:20px;height:20px;border-radius:10px;background:#4fb6ff;color:#fff;font:800 11px/20px var(--ui);text-align:center;padding:0 5px}
+.mm-fin{position:relative;inset:auto;min-height:100%;justify-content:flex-start;text-align:center;gap:16px;padding:52px 0 18px;margin:0 auto;width:min(100%,520px)}
+.mm-match{margin:0;font-family:var(--display);font-style:italic;font-weight:700;font-size:clamp(46px,13vw,72px);line-height:1;
+  background:linear-gradient(90deg,#ff5c86,#ffb057);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 20px rgba(255,90,120,.35))}
+.mm.fin-anim .mm-match{animation:mmPop .9s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes mmPop{from{transform:scale(.3) rotate(-8deg);opacity:0}}
+.mm-sub{margin:0;font-size:16px;line-height:1.45;color:#f3dde4;max-width:32ch}
+.mm-duo{display:flex;align-items:center;justify-content:center;margin:6px 0}
+.mm-duo img{width:clamp(108px,30vw,140px);height:clamp(108px,30vw,140px);border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.mm-duo img:first-child{transform:rotate(-6deg);margin-right:-18px}.mm-duo img:last-child{transform:rotate(6deg);margin-left:-18px}
+.mm-duo .h{position:relative;z-index:1;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ff4f7b,#ff8c55);box-shadow:0 8px 20px rgba(255,80,110,.5)}
+.mm-duo .h svg{width:28px;height:28px}
+.mm.fin-anim .mm-duo img:first-child{animation:mmInL .8s .35s cubic-bezier(.2,1.2,.4,1) both}
+.mm.fin-anim .mm-duo img:last-child{animation:mmInR .8s .35s cubic-bezier(.2,1.2,.4,1) both}
+.mm.fin-anim .mm-duo .h{animation:mmPop .7s .9s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes mmInL{from{transform:translateX(-60vw) rotate(-30deg)}}
+@keyframes mmInR{from{transform:translateX(60vw) rotate(30deg)}}
+.mm-lettre{width:100%;background:#fffaf3;color:#3a2a2f;border-radius:18px;padding:20px 22px;text-align:left;box-shadow:0 14px 34px rgba(0,0,0,.35);opacity:0;transform:translateY(14px);transition:opacity .8s,transform .8s}
+.mm-lettre.on{opacity:1;transform:none}
+.mm-lettre p{margin:0;font-family:var(--script);font-style:italic;font-weight:600;font-size:clamp(20px,5vw,23px);line-height:1.4}
+.mm-lettre .sig{margin-top:10px;text-align:right;font-size:18px;color:#b4485f;opacity:0;transition:opacity 1s}
+.mm-lettre .sig.on{opacity:1}
+.mm-recap{width:100%;display:grid;gap:14px;text-align:left}
+.mm-grp h4{margin:0 0 8px;font:700 13px var(--ui);letter-spacing:.14em;text-transform:uppercase;color:#ffc2cf;display:flex;align-items:center;gap:8px}
+.mm-grp h4 b{color:#fff;letter-spacing:0}
+.mm-grp div{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.mm-grp img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block}
+.mm-grp.no img{filter:grayscale(1) brightness(.75)}
+.mm-grp p{margin:0;font-size:14px;color:#cdb3bb}
+.mm-again{padding:12px 22px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:600 14px var(--ui);cursor:pointer}
 .duel-conf{position:fixed;top:-20px;z-index:4;pointer-events:none;font-size:22px;animation:duelFall linear forwards}
 @keyframes duelFall{to{transform:translate(var(--x),110vh) rotate(var(--r))}}
 @media (max-height:700px){.duel h2{font-size:44px}.duel-vs{margin:16px 0 14px}.duel-who b{font-size:32px}.duel-regles{font-size:15px}}
@@ -1119,6 +1208,39 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
   <div class="cst-msg" id="cstMsg" aria-live="polite"><p id="cstTxt"></p><p class="sig" id="cstSig"></p></div>
   <p class="cst-wish" id="cstWish" aria-live="polite"></p>
 </div>
+<div class="mm" id="mm" hidden role="dialog" aria-modal="true" aria-label="Moche Match" data-v="intro">
+  <button class="mm-x" id="mmX" type="button">Fermer</button>
+  <div class="mm-screen mm-intro">
+    <span class="mm-logo"><svg viewBox="0 0 24 24"><defs><linearGradient id="mmLg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4f7b"/><stop offset="1" stop-color="#ff9b57"/></linearGradient></defs><path fill="url(#mmLg)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/><circle cx="9" cy="9.3" r="1.2" fill="#fff"/><circle cx="15" cy="9.3" r="1.2" fill="#fff"/><path d="M8.6 13.6q1.7-1.4 3.4 0t3.4 0" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg><span>moche</span><i>match</i></span>
+    <p class="mm-kick" id="mmKick">Case 12</p>
+    <p class="mm-tag" id="mmTag"></p>
+    <ul class="mm-rules">
+      <li><span class="mm-ic"><svg viewBox="0 0 24 24" fill="#2fd27d"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span><span><b>Glisse à droite</b> : je la garde</span></li>
+      <li><span class="mm-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#ff4f6d" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span><b>Glisse à gauche</b> : à supprimer d’urgence</span></li>
+      <li><span class="mm-ic"><svg viewBox="0 0 24 24" fill="#3aa8ff"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span><b>Glisse vers le haut</b> : coup de cœur, la pire de toutes (<b id="mmRegleN">3</b> max)</span></li>
+    </ul>
+    <button class="mm-go" id="mmGo" type="button">Commencer à swiper</button>
+  </div>
+  <div class="mm-screen mm-app">
+    <div class="mm-top"><span class="mm-logo sm"><svg viewBox="0 0 24 24"><defs><linearGradient id="mmLg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4f7b"/><stop offset="1" stop-color="#ff9b57"/></linearGradient></defs><path fill="url(#mmLg2)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/><circle cx="9" cy="9.3" r="1.2" fill="#fff"/><circle cx="15" cy="9.3" r="1.2" fill="#fff"/><path d="M8.6 13.6q1.7-1.4 3.4 0t3.4 0" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg><span>moche</span><i>match</i></span></div>
+    <div class="mm-deck" id="mmDeck"></div>
+    <div class="mm-meta2"><span id="mmCount"></span><span id="mmLeft"></span></div>
+    <div class="mm-btns">
+      <button class="mm-b sm" id="mmUndo" type="button" aria-label="Revenir au profil précédent"><svg viewBox="0 0 24 24" fill="none" stroke="#f0a640" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button class="mm-b" id="mmNo" type="button" aria-label="À supprimer"><svg viewBox="0 0 24 24" fill="none" stroke="#ff4f6d" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="mm-b sm" id="mmStar" type="button" aria-label="Coup de cœur"><svg viewBox="0 0 24 24" fill="#3aa8ff"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><small id="mmStarN"></small></button>
+      <button class="mm-b" id="mmYes" type="button" aria-label="Je garde"><svg viewBox="0 0 24 24" fill="#2fd27d"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
+    </div>
+  </div>
+  <div class="mm-screen mm-fin" aria-live="polite">
+    <h2 class="mm-match">C’est un Match !</h2>
+    <p class="mm-sub" id="mmSub"></p>
+    <div class="mm-duo"><img id="mmDuoA" alt=""><span class="h"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span><img id="mmDuoB" alt=""></div>
+    <div class="mm-lettre" id="mmLettre"><p id="mmMsg"></p><p class="sig" id="mmSig"></p></div>
+    <div class="mm-recap" id="mmRecap"></div>
+    <button class="mm-again" id="mmAgain" type="button" hidden>Recommencer (mode test)</button>
+  </div>
+</div>
 <div class="pdu" id="pdu" hidden role="dialog" aria-modal="true" aria-label="Le mot mystère">
   <div class="pdu-sun" id="pduSun"></div>
   <div class="pdu-flakes" id="pduFlakes"></div>
@@ -1402,6 +1524,38 @@ const CALENDRIER = {
       message: "Même les soirs où l'on ne se voit pas,\non regarde le même ciel.\nEt dans le mien, il y a désormais\nune constellation qui porte ton nom.",
       voeu: 'Une étoile filante ! Touche-la et fais un vœu ✨',
       voeuFait: 'Ton vœu est parti… Je ne saurai jamais lequel 🤫',
+    },
+    12: {
+      type: 'moche',
+      titre: 'Moche Match',
+      intro: "L’appli de rencontre qui ne montre que nos pires photos.\nÀ toi de décider lesquelles méritent de survivre.",
+      coeurs: 3,          // nombre maximum de coups de cœur
+      duo: [3, 2],        // les deux photos dans les ronds de « C’est un Match ! » (numéros de profil)
+      matchTexte: "Malgré tout ce que tu viens de voir…\nvous vous plaisez toujours.",
+      message: "Tu as vu le pire de moi : la moue au bonnet de bain, le nez en gros plan, la sieste la langue au vent.\nEt moi, même sur tes photos les plus floues, je te trouve belle.\nC’est ça, un vrai match ♥",
+      // Pour ajouter une photo : photos/jour12-21.jpg, jour12-22.jpg… à la suite. nom / bio / tags sont facultatifs.
+      profils: [
+        { src: 'photos/jour12-01.jpg', nom: 'Velours & Bretelles', km: '2 profils pour le prix d’un', bio: "Cherchent une soirée déguisée. Spoiler : il n’y en avait pas.", tags: ['Chapeau melon', 'Velours', 'Collants roses'] },
+        { src: 'photos/jour12-02.jpg', nom: 'Larmes des Tropiques', bio: "Coucher de soleil, palmiers, piscine à débordement… et cette tête. Le paradis, version drame.", tags: ['Peignoir', 'Coucher de soleil', 'Chagrin'] },
+        { src: 'photos/jour12-03.jpg', nom: 'Bonnet Bicolore', bio: "Moue de mannequin, pouce levé, bonnet vissé. Confiance en soi : 200 %. Hydrodynamisme : discutable.", tags: ['Natation', 'Moue', 'Pouce levé'] },
+        { src: 'photos/jour12-04.jpg', nom: 'Agent Chlore', bio: "Lunettes miroir, regard impénétrable. Mission : 20 longueurs. Statut : encore en train de réfléchir à la deuxième.", tags: ['Lunettes de piscine', 'Mystère', 'Chlore'] },
+        { src: 'photos/jour12-05.jpg', nom: 'Le Nez en Gros Plan', bio: "Photo prise à 3 cm. Le nez a pris toute la place, les lunettes ont tenu bon.", tags: ['Grand angle', 'Narines', 'Zoom ×10'] },
+        { src: 'photos/jour12-06.jpg', nom: 'Roi de la Cave', bio: "Invaincu au ping-pong dans son sous-sol, face à personne. Pose de danseur étoile offerte.", tags: ['Ping-pong', 'Néon', 'Établi'] },
+        { src: 'photos/jour12-07.jpg', nom: 'La Belle au Bois Baveux', bio: "Sieste profonde, bouche grande ouverte, langue en liberté. Jure ne jamais ronfler.", tags: ['Sieste', 'Langue', 'Photobomb'] },
+        { src: 'photos/jour12-08.jpg', nom: 'Fou Rire Caché', bio: "Pyjama de Noël, fou rire derrière les mains. Personne ne se souvient de la blague.", tags: ['Pyjama', 'Fou rire', 'Cachette'] },
+        { src: 'photos/jour12-09.jpg', nom: 'Fantômes de la Couette', bio: "Selfie sous la couette, mise au point : aucune. On ne voit rien, mais on devine qu’il fait bon.", tags: ['Couette', 'Flou artistique', 'Câlin'] },
+        { src: 'photos/jour12-10.jpg', nom: 'Paparazzi Interdit', bio: "Capuche, regard noir et main en avant : pas de photo, merci. Trop tard.", tags: ['Capuche', 'Main', 'Banquette arrière'] },
+        { src: 'photos/jour12-11.jpg', nom: 'Coiffure Électrique', bio: "Sortie de douche, mèches en antennes. Capte la 5G sans forfait.", tags: ['Cheveux mouillés', 'Antennes', 'Sourire'] },
+        { src: 'photos/jour12-12.jpg', nom: 'Le Regard du Lundi', bio: "Bras croisés, regard dans le vide, menu en attente. Ne parle pas avant d’avoir mangé.", tags: ['Fast-food', 'Bras croisés', 'Patience'] },
+        { src: 'photos/jour12-13.jpg', nom: 'Gros Plan Surprise', bio: "Trop près, trop zoomé, trop content. Le cadrage, c’est surfait.", tags: ['Lunettes', 'Sourire', 'Selfie raté'] },
+        { src: 'photos/jour12-14.jpg', nom: 'Fuite Express', bio: "Grand soleil, arbres en fleurs, et une main pour cacher le fou rire. Une photo volée, au sens propre.", tags: ['Printemps', 'Parking', 'Esquive'] },
+        { src: 'photos/jour12-15.jpg', nom: 'Main de la Justice', bio: "Robe à cerises, chignon parfait… et une main pile devant l’objectif. Talent rare.", tags: ['Cerises', 'Jardin', 'Refus'] },
+        { src: 'photos/jour12-16.jpg', nom: 'Regard de Copilote', bio: "Ce regard dit tout : « On est perdus, avoue. »", tags: ['Voiture', 'Soupir', 'GPS'] },
+        { src: 'photos/jour12-17.jpg', nom: 'Selfie en Chute Libre', bio: "Un doigt devant l’objectif, une grimace derrière le doigt. Chef-d’œuvre de composition.", tags: ['Crépuscule', 'Doigt', 'Grimace'] },
+        { src: 'photos/jour12-18.jpg', nom: 'Duo Flou', bio: "Un visage trop près, l’autre à moitié coupé. Tout est raté, c’est parfait.", tags: ['Soirée d’été', 'Flou', 'Duo'] },
+        { src: 'photos/jour12-19.jpg', nom: 'Le Cri', bio: "Hommage à Munch, version selfie. Bouche grande ouverte, sourcils au plafond.", tags: ['Art moderne', 'Panique', 'Ciel bleu'] },
+        { src: 'photos/jour12-20.jpg', nom: 'Clin d’Œil Raté', bio: "Yeux fermés, flou de bougé, vent dans les cheveux. Un instant suspendu… raté.", tags: ['Coucher de soleil', 'Vent', 'Yeux fermés'] },
+      ],
     },
     // 8: { titre: '…', message: '…', photo: 'photos/jour8.jpg', legende: '…' },
   }
@@ -2581,6 +2735,7 @@ const NOTIF = {
   sudoku_debut: () => ['⏱️ Duel de Sudoku', 'Léa vient de lancer le chrono… 😬', 4],
   sudoku: (d, x) => ['🧩 Duel de Sudoku', `Léa a fini en ${x}`, 5],
   constellation: () => ['✨ Constellation', 'Léa a relié toutes les étoiles de votre constellation 💫', 4],
+  moche: (d, x) => { const n = (k) => [...(x || '')].filter(c => c === k).length; return ['💘 Moche Match', `Léa a gardé ${n('g') + n('c')} photos (dont ${n('c')} coup${n('c') > 1 ? 's' : ''} de cœur) et en a supprimé ${n('s')}`, 4]; },
   voeu: () => ['🌠 Étoile filante', 'Léa vient de faire un vœu… 🤫', 3],
   pendu_gagne: (d, x) => ['⛄ Mot mystère trouvé !', `Elle a trouvé « école » (${x}) et lu ton message 🥹`, 4],
   pendu_perdu: (d, x) => ['💧 Le bonhomme a fondu', `Elle n’a pas trouvé « école » (${x}), mais elle a lu ton message`, 4],
@@ -2701,6 +2856,7 @@ function showGift(day){
   if (content?.type === 'sudoku') return showDuel(day, content);
   if (content?.type === 'pendu') return showPendu(day, content);
   if (content?.type === 'constellation') return showCst(day, content);
+  if (content?.type === 'moche') return showMoche(day, content);
   const card = $('card');
   $('giftDate').textContent = dateLabel(day);
   $('giftTitle').innerHTML = content?.titre || `Jour ${day}`;
@@ -2748,7 +2904,7 @@ function returnHome(){
 }
 $('giftClose').onclick = closeGift;
 gift.addEventListener('click', (e) => { if (e.target === gift || e.target.id === 'hearts') closeGift(); });
-addEventListener('keydown', (e) => { if (e.key === 'Escape'){ if (CS.on) closeCst(); else if (PD.on) closePendu(); else if (DU.on) closeDuel(); else if (AL.on){ if (!$('albLb').hidden) albLbClose(); else closeAlbum(); } else if (NV.on){ if ($('n7Mont').classList.contains('on')) nvMontage(false); else closeNav(); } else if (VD.on) closeVideo(); else if (QZ.on) closeQuiz(); else if (F1.on) endF1(false); else if (ST.on) closeStory(); else if (party.on) endParty(); else if (!fogEl.hidden && F.on) abortFog(); else if (!gift.hidden) closeGift(); else toggleDrawer(false); } });
+addEventListener('keydown', (e) => { if (e.key === 'Escape'){ if (MM.on) closeMoche(); else if (CS.on) closeCst(); else if (PD.on) closePendu(); else if (DU.on) closeDuel(); else if (AL.on){ if (!$('albLb').hidden) albLbClose(); else closeAlbum(); } else if (NV.on){ if ($('n7Mont').classList.contains('on')) nvMontage(false); else closeNav(); } else if (VD.on) closeVideo(); else if (QZ.on) closeQuiz(); else if (F1.on) endF1(false); else if (ST.on) closeStory(); else if (party.on) endParty(); else if (!fogEl.hidden && F.on) abortFog(); else if (!gift.hidden) closeGift(); else toggleDrawer(false); } });
 
 /* coeurs flottants */
 const hc = $('hearts'), hx = hc.getContext('2d'); let hearts = [];
@@ -3694,6 +3850,164 @@ function closeCst(){
   returnHome();
 }
 $('cstX').onclick = closeCst;
+
+/* =========================================================
+   CASE 12 — Moche Match : on swipe nos pires photos
+   ========================================================= */
+const MM = { on: false, day: 0, c: null, t: [], busy: false };
+const mmEl = $('mm'), MM_KEY = STORE + '-moche';
+const MM_KM = ['à 0 km de toi', 'à 2 cm de ton cœur', 'dans ta galerie photo', 'juste derrière toi', 'à un swipe de toi'];
+const MM_BIO = ["Photo prise sans autorisation. Plainte en cours.", "Aucun filtre n’a pu sauver cette photo.", "Le photographe a démissionné juste après.", "Mérite une place au musée du flou."];
+const mmGet = () => { try { return JSON.parse(localStorage.getItem(MM_KEY)) || { ch: '' }; } catch(e) { return { ch: '' }; } };
+const mmSet = (o) => { try { localStorage.setItem(MM_KEY, JSON.stringify(o)); } catch(e) {} };
+const mmProfils = () => MM.c.profils || [];
+const mmCoeurs = (ch) => (MM.c.coeurs ?? 3) - [...ch].filter(x => x === 'c').length;
+function mmView(v){ mmEl.dataset.v = v; mmEl.classList.toggle('fin', v === 'fin'); }
+function mmCard(i){
+  const p = mmProfils()[i], n = mmProfils().length, el = document.createElement('div');
+  el.className = 'mm-card'; el.dataset.i = i;
+  const img = document.createElement('img'); img.src = p.src; img.alt = ''; img.draggable = false; el.appendChild(img);
+  const pct = p.pct ?? (71 + (i * 37) % 29);
+  el.insertAdjacentHTML('beforeend', `<div class="mm-grad"></div><div class="mm-num"></div><span class="mm-stamp yes">JE GARDE</span><span class="mm-stamp no">SUPPRIMER</span><span class="mm-stamp star">COUP DE CŒUR</span><div class="mm-info"><h3></h3><p class="mm-meta"><span class="km"></span><span class="pct">Moche à ${pct} %</span></p><p class="mm-bio"></p><div class="mm-tags"></div></div>`);
+  const num = el.querySelector('.mm-num'); const seg = Math.min(n, 24);
+  for (let k = 0; k < seg; k++){ const b = document.createElement('i'); if (k <= Math.floor(i * seg / n)) b.className = 'on'; num.appendChild(b); }
+  el.querySelector('h3').textContent = p.nom || `Profil mystère n°${i + 1}`;
+  el.querySelector('.km').textContent = '📍 ' + (p.km || MM_KM[i % MM_KM.length]);
+  el.querySelector('.mm-bio').textContent = p.bio || MM_BIO[i % MM_BIO.length];
+  const tg = el.querySelector('.mm-tags'); for (const t of p.tags || []){ const s = document.createElement('span'); s.textContent = t; tg.appendChild(s); }
+  return el;
+}
+function mmDeck(){
+  const deck = $('mmDeck'), st = mmGet(), i = st.ch.length, n = mmProfils().length;
+  deck.innerHTML = '';
+  if (i + 1 < n){ const nx = mmCard(i + 1); nx.classList.add('next'); deck.appendChild(nx); }
+  if (i < n){ const top = mmCard(i); deck.appendChild(top); mmDrag(top); }
+  if (i + 2 < n){ const pre = new Image(); pre.src = mmProfils()[i + 2].src; }
+  $('mmCount').textContent = `Profil ${Math.min(i + 1, n)} / ${n}`;
+  const left = mmCoeurs(st.ch);
+  $('mmLeft').textContent = left > 0 ? `${left} coup${left > 1 ? 's' : ''} de cœur restant${left > 1 ? 's' : ''}` : 'Plus de coup de cœur';
+  $('mmStarN').textContent = left; $('mmStar').disabled = left <= 0;
+  $('mmUndo').disabled = i === 0;
+}
+function mmStamps(el, dx, dy){
+  const left = mmCoeurs(mmGet().ch) > 0, up = left && -dy > Math.abs(dx) * 1.1;
+  el.querySelector('.yes').style.opacity = up ? 0 : Math.max(0, Math.min(1, dx / 90));
+  el.querySelector('.no').style.opacity = up ? 0 : Math.max(0, Math.min(1, -dx / 90));
+  el.querySelector('.star').style.opacity = up ? Math.max(0, Math.min(1, -dy / 100)) : 0;
+  const nx = $('mmDeck').querySelector('.next');
+  if (nx){ const k = Math.min(1, Math.hypot(dx, dy) / 160); nx.style.transition = 'none'; nx.style.transform = `translate(-50%,-50%) scale(${.94 + .06 * k}) translateY(${14 * (1 - k)}px)`; nx.style.filter = `brightness(${.7 + .3 * k})`; }
+}
+function mmDrag(el){
+  let d = null;
+  el.addEventListener('pointerdown', (e) => {
+    if (MM.busy || e.button > 0) return;
+    d = { x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, dy: 0 };
+    el.setPointerCapture(e.pointerId); el.classList.add('drag'); el.style.transition = 'none';
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!d) return; d.dx = e.clientX - d.x; d.dy = e.clientY - d.y;
+    el.style.transform = `translate(calc(-50% + ${d.dx}px),calc(-50% + ${d.dy}px)) rotate(${d.dx * .06}deg)`;
+    mmStamps(el, d.dx, d.dy);
+  });
+  const up = () => {
+    if (!d) return; const { dx, dy, t } = d; d = null; el.classList.remove('drag');
+    const v = Math.hypot(dx, dy) / Math.max(1, performance.now() - t), left = mmCoeurs(mmGet().ch) > 0;
+    if (left && -dy > Math.abs(dx) * 1.1 && (-dy > 110 || (v > .6 && -dy > 40))) return mmChoix('c', dx, dy);
+    if (dx > 100 || (v > .6 && dx > 40)) return mmChoix('g', dx, dy);
+    if (dx < -100 || (v > .6 && dx < -40)) return mmChoix('s', dx, dy);
+    el.style.transition = 'transform .45s cubic-bezier(.2,1.4,.4,1)'; el.style.transform = 'translate(-50%,-50%)';
+    mmStamps(el, 0, 0); const nx = $('mmDeck').querySelector('.next'); if (nx){ nx.style.transition = ''; nx.style.transform = ''; nx.style.filter = ''; }
+    el.querySelectorAll('.mm-stamp').forEach(s => s.style.opacity = 0);
+  };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+}
+function mmSon(k){
+  if (!audio.ctx || !audio.on) return; const t = audio.ctx.currentTime;
+  if (k === 'g') [76, 83].forEach((n, i) => audio.pluck(n, t + i * .06, .1, audio.sfx, .7));
+  else if (k === 's'){ audio.pluck(52, t, .12, audio.sfx, .5); audio.pluck(47, t + .08, .1, audio.sfx, .5); }
+  else [79, 84, 88, 91].forEach((n, i) => audio.pluck(n, t + i * .06, .09, audio.sfx, .9));
+}
+function mmChoix(k, dx = 0, dy = 0){
+  if (!MM.on || MM.busy) return; const st = mmGet(), n = mmProfils().length;
+  if (st.ch.length >= n || (k === 'c' && mmCoeurs(st.ch) <= 0)) return;
+  const top = $('mmDeck').querySelector('.mm-card:not(.next)'); if (!top) return;
+  MM.busy = true; st.ch += k; mmSet(st); mmSon(k);
+  const W = innerWidth, ex = k === 'g' ? W * 1.1 : k === 's' ? -W * 1.1 : dx, ey = k === 'c' ? -innerHeight * 1.1 : dy + (k === 'c' ? 0 : 40);
+  mmStamps(top, k === 'g' ? 200 : k === 's' ? -200 : 0, k === 'c' ? -200 : 0);
+  top.style.transition = `transform ${REDUCED ? .2 : .5}s cubic-bezier(.4,0,.6,1)`;
+  top.style.transform = `translate(calc(-50% + ${ex}px),calc(-50% + ${ey}px)) rotate(${k === 'c' ? 0 : (k === 'g' ? 1 : -1) * 24}deg)`;
+  MM.t.push(setTimeout(() => {
+    MM.busy = false;
+    if (st.ch.length >= n){ track('moche', MM.day, st.ch); mmFin(true); }
+    else mmDeck();
+  }, REDUCED ? 220 : 480));
+}
+function mmUndo(){
+  if (MM.busy) return; const st = mmGet(); if (!st.ch) return;
+  st.ch = st.ch.slice(0, -1); mmSet(st); mmDeck();
+}
+function mmFin(anim){
+  const c = MM.c, st = mmGet(), P = mmProfils();
+  mmView('fin'); mmEl.classList.toggle('fin-anim', !!anim && !REDUCED); mmEl.scrollTop = 0;
+  $('mmSub').innerHTML = ''; (c.matchTexte || '').split('\n').forEach((l, i) => { if (i) $('mmSub').appendChild(document.createElement('br')); $('mmSub').appendChild(document.createTextNode(l)); });
+  const duo = c.duo || [1, 2]; $('mmDuoA').src = P[duo[0] - 1]?.src || P[0].src; $('mmDuoB').src = P[duo[1] - 1]?.src || P[1].src;
+  const lettre = $('mmLettre'), el = $('mmMsg'), sig = $('mmSig');
+  el.innerHTML = ''; sig.classList.remove('on'); lettre.classList.remove('on');
+  sig.textContent = CALENDRIER.signature ? '— ' + CALENDRIER.signature : '';
+  const speed = anim && !REDUCED ? 28 : 0, d0 = anim ? 1600 : 0; let i = 0;
+  for (const ch of c.message || ''){
+    if (ch === '\n'){ el.appendChild(document.createElement('br')); continue; }
+    const s = document.createElement('span'); s.className = 'ch'; s.textContent = ch; s.style.animationDelay = (d0 + 500 + i * speed) + 'ms'; el.appendChild(s); i++;
+  }
+  MM.t.push(setTimeout(() => lettre.classList.add('on'), d0));
+  MM.t.push(setTimeout(() => sig.classList.add('on'), d0 + 700 + i * speed));
+  const rc = $('mmRecap'); rc.innerHTML = '';
+  for (const [k, titre, cls] of [['c', '★ Coups de cœur', 'star'], ['g', '♥ Gardées', 'yes'], ['s', '✕ À supprimer d’urgence', 'no']]){
+    const idx = [...st.ch].map((x, j) => x === k ? j : -1).filter(j => j >= 0);
+    const g = document.createElement('div'); g.className = 'mm-grp ' + cls;
+    const h = document.createElement('h4'); h.textContent = titre + ' '; const b = document.createElement('b'); b.textContent = idx.length; h.appendChild(b); g.appendChild(h);
+    if (!idx.length){ const p = document.createElement('p'); p.textContent = k === 's' ? 'Aucune : tu les gardes toutes ♥' : 'Aucune.'; g.appendChild(p); }
+    else { const box = document.createElement('div'); for (const j of idx){ const im = document.createElement('img'); im.src = P[j].src; im.alt = P[j].nom || ''; im.loading = 'lazy'; box.appendChild(im); } g.appendChild(box); }
+    rc.appendChild(g);
+  }
+  $('mmAgain').hidden = !TEST;
+  if (anim){ audio.chime(); mmConfetti(); }
+}
+function mmConfetti(){
+  if (REDUCED) return;
+  for (let i = 0; i < 44; i++){
+    const s = document.createElement('i'); s.className = 'duel-conf'; s.textContent = ['💘', '❤️', '✨', '💗'][i % 4];
+    s.style.cssText = `left:${Math.random() * 100}vw;--x:${(Math.random() - .5) * 160}px;--r:${(Math.random() - .5) * 720}deg;animation-duration:${2.8 + Math.random() * 2}s;animation-delay:${Math.random() * 1.2}s;font-size:${16 + Math.random() * 14}px`;
+    mmEl.appendChild(s); setTimeout(() => s.remove(), 6500);
+  }
+}
+function showMoche(day, c){
+  MM.on = true; MM.day = day; MM.c = c; MM.busy = false; MM.t.forEach(clearTimeout); MM.t = [];
+  $('mmKick').textContent = `Case ${day} · ${c.titre || 'Moche Match'}`;
+  const tag = $('mmTag'); tag.innerHTML = ''; (c.intro || '').split('\n').forEach((l, i) => { if (i) tag.appendChild(document.createElement('br')); tag.appendChild(document.createTextNode(l)); });
+  $('mmRegleN').textContent = c.coeurs ?? 3;
+  const st = mmGet(), n = mmProfils().length;
+  mmEl.classList.remove('fin-anim');
+  if (st.ch.length >= n) mmFin(false);
+  else if (st.ch.length || st.go){ mmView('app'); mmDeck(); }
+  else { mmView('intro'); mmProfils().slice(0, 3).forEach(p => { const im = new Image(); im.src = p.src; }); }
+  mmEl.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => mmEl.classList.add('on')));
+  setTimeout(() => $('mmX').focus({ preventScroll: true }), 700);
+}
+function closeMoche(){
+  if (!MM.on) return; MM.on = false; MM.t.forEach(clearTimeout);
+  mmEl.classList.remove('on'); setTimeout(() => { if (!MM.on) mmEl.hidden = true; }, 700);
+  returnHome();
+}
+$('mmX').onclick = closeMoche;
+$('mmGo').onclick = () => { const st = mmGet(); st.go = 1; mmSet(st); mmView('app'); mmDeck(); };
+$('mmYes').onclick = () => mmChoix('g'); $('mmNo').onclick = () => mmChoix('s'); $('mmStar').onclick = () => mmChoix('c'); $('mmUndo').onclick = mmUndo;
+$('mmAgain').onclick = () => { try { localStorage.removeItem(MM_KEY); } catch(e) {} showMoche(MM.day, MM.c); };
+addEventListener('keydown', (e) => {
+  if (!MM.on || mmEl.dataset.v !== 'app' || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = { ArrowRight: 'g', ArrowLeft: 's', ArrowUp: 'c' }[e.key];
+  if (k){ e.preventDefault(); mmChoix(k); } else if (e.key === 'Backspace'){ e.preventDefault(); mmUndo(); }
+});
 
 /* =========================================================
    CASE 10 — le mot mystère : un bonhomme de neige qui fond à chaque erreur

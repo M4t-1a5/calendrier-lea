@@ -139,6 +139,11 @@ Réglages dans `CALENDRIER.cases[10]` : `mot` (les accents se devinent avec la l
 Un vrai ciel de nuit plein écran : Voie lactée, milliers d'étoiles qui scintillent, sapins et petit chalet éclairé à l'horizon, étoiles filantes. Léa relie au doigt 12 étoiles (celle qui scintille avec un cercle est la suivante) : elles dessinent un cœur, qui s'illumine et prend le nom « Cor Leae — le cœur de Léa », puis ton message apparaît. À la fin, une étoile filante passe : si elle la touche, elle fait un vœu (tu es notifié, sans savoir lequel).
 Réglages dans `CALENDRIER.cases[11]` : `titre`, `indice`, `nom`, `sousNom`, `message`, `voeu`, `voeuFait`. Pendant la case, la maison 3D se met en pause et la musique se coupe (les petites notes restent).
 
+## Case « Moche Match » (jour 12)
+
+Une fausse appli de rencontre avec vos pires photos, chacune présentée comme un profil (nom inventé, distance, « Moche à … % », petite bio, centres d'intérêt). Léa glisse à droite pour garder, à gauche pour supprimer, vers le haut pour un coup de cœur (3 maximum), ou utilise les boutons ; ↺ annule le dernier choix. À la fin : écran « C'est un Match ! », ton message, puis le récapitulatif de ses choix.
+Réglages dans `CALENDRIER.cases[12]` : `intro`, `coeurs`, `duo` (les deux photos dans les ronds, par numéro de profil), `matchTexte`, `message`, `profils`. Pour ajouter des photos, nomme-les `photos/jour12-21.jpg`, `jour12-22.jpg`… à la suite et ajoute une ligne par photo : `nom`, `bio` et `tags` sont facultatifs (sinon des textes par défaut sont utilisés). Tu reçois une notification, et la page de suivi affiche ses choix en vignettes.
+
 ## Suivi des ouvertures
 
 - Sur la vraie page uniquement, chaque visite / ouverture de case / buée essuyée / show est enregistré

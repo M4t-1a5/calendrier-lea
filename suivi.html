@@ -58,6 +58,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .feed .d{font-size:12px;color:var(--muted)}
 .empty{color:var(--muted);font-size:14px}
 /* duel de sudoku : même décor que la case 9 */
+.mmr h3{margin:14px 0 8px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mmr h3 b{color:var(--text,#fff);letter-spacing:0}
+.mmr .th{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px}
+.mmr .th img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block}
+.mmr .th.no img{filter:grayscale(1) brightness(.7)}
 .sdk-ov{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto;
   background:radial-gradient(ellipse 90% 60% at 50% 0%,#2b3a7c 0%,#121842 45%,#060818 100%);
   padding:calc(env(safe-area-inset-top,0px) + 64px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 18px) max(16px,env(safe-area-inset-left,0px))}
@@ -127,6 +132,11 @@ a{color:var(--sky)}
     </section>
 
     <section>
+      <h2>💘 Moche Match · case 12</h2>
+      <div class="mmr" id="mmRes"><p class="msg" style="margin:0">Pas encore de résultat. Ses choix apparaîtront ici dès qu’elle aura swipé toutes les photos.</p></div>
+    </section>
+
+    <section>
       <h2>🧩 Duel de Sudoku · case 9</h2>
       <p class="msg" style="margin-top:0">Fais la grille de la case 9 <b>une seule fois</b>, chrono en main : c'est exactement la même grille et le même écran que Léa. Ton temps est enregistré automatiquement, et elle ne le découvre qu'à la toute fin de sa partie.</p>
       <div class="stats" style="grid-template-columns:1fr;margin-top:12px"><div class="stat"><b id="sdkMine">…</b><span>ton temps à battre</span></div></div>
@@ -193,6 +203,7 @@ const LABEL = {
   histoire_fin: ['📖', 'a regardé toute votre histoire (case'],
   liste: ['🎁', 'a envoyé sa liste au Père Noël (case'],
   constellation: ['✨', 'a relié les étoiles de votre constellation (case'],
+  moche: ['💘', 'a fini le Moche Match (case'],
   voeu: ['🌠', 'a fait un vœu sur l’étoile filante (case'],
   pendu_gagne: ['⛄', 'a trouvé le mot mystère (case'],
   pendu_perdu: ['💧', 'n’a pas trouvé le mot mystère (case'],
@@ -250,6 +261,21 @@ async function load(){
 }
 function showLogin(msg){ $('app').hidden = true; $('login').hidden = false; $('loginMsg').textContent = msg; $('loginMsg').classList.add('err'); }
 
+const mmCount = (x, k) => [...x].filter(c => c === k).length;
+const mmResume = (x) => `${mmCount(x, 'g') + mmCount(x, 'c')} gardées dont ${mmCount(x, 'c')} ★, ${mmCount(x, 's')} à supprimer`;
+function mmRender(ev){
+  const e = ev.find(e => e.evenement === 'moche' && /^[gsc]+$/.test(e.detail || '')); if (!e) return;
+  const box = $('mmRes'); box.innerHTML = '';
+  const p = document.createElement('p'); p.className = 'msg'; p.style.margin = '0'; p.textContent = `Swipé ${fmtTime(e.d)} : ${mmResume(e.detail)}.`; box.appendChild(p);
+  for (const [k, t, cls] of [['c', '★ Ses coups de cœur', ''], ['g', '♥ Gardées', ''], ['s', '✕ À supprimer d’urgence', 'no']]){
+    const idx = [...e.detail].map((x, j) => x === k ? j : -1).filter(j => j >= 0);
+    const h = document.createElement('h3'); h.textContent = t + ' '; const b = document.createElement('b'); b.textContent = idx.length; h.appendChild(b); box.appendChild(h);
+    const g = document.createElement('div'); g.className = 'th ' + cls;
+    for (const j of idx){ const im = document.createElement('img'); im.src = `photos/jour12-${String(j + 1).padStart(2, '0')}.jpg`; im.alt = 'Photo ' + (j + 1); im.loading = 'lazy'; g.appendChild(im); }
+    if (!idx.length){ const q = document.createElement('p'); q.className = 'msg'; q.style.margin = '0'; q.textContent = 'Aucune.'; g.appendChild(q); }
+    box.appendChild(g);
+  }
+}
 function render(rows){
   const ev = rows.map(r => ({ ...r, d: new Date(r.created_at) }));
   const perDay = {};
@@ -265,19 +291,20 @@ function render(rows){
     const first = list.find(e => e.evenement === 'ouverture') || list.find(e => e.evenement === 'revu');
     const el = document.createElement('div'); el.className = 'case';
     let badge = '';
-    if (list.some(e => e.evenement === 'quiz_3')) badge = '🏆'; else if (list.some(e => e.evenement.startsWith('quiz_'))) badge = '🧮'; else if (list.some(e => e.evenement === 'histoire_fin')) badge = '📖'; else if (list.some(e => e.evenement === 'show_fin')) badge = '💃'; else if (list.some(e => e.evenement === 'sudoku')) badge = '🧩'; else if (list.some(e => e.evenement === 'voeu')) badge = '🌠'; else if (list.some(e => e.evenement === 'constellation')) badge = '✨'; else if (list.some(e => e.evenement === 'pendu_gagne')) badge = '⛄'; else if (list.some(e => e.evenement === 'pendu_perdu')) badge = '💧'; else if (list.some(e => e.evenement === 'buee')) badge = '🚿';
+    if (list.some(e => e.evenement === 'moche')) badge = '💘'; else if (list.some(e => e.evenement === 'quiz_3')) badge = '🏆'; else if (list.some(e => e.evenement.startsWith('quiz_'))) badge = '🧮'; else if (list.some(e => e.evenement === 'histoire_fin')) badge = '📖'; else if (list.some(e => e.evenement === 'show_fin')) badge = '💃'; else if (list.some(e => e.evenement === 'sudoku')) badge = '🧩'; else if (list.some(e => e.evenement === 'voeu')) badge = '🌠'; else if (list.some(e => e.evenement === 'constellation')) badge = '✨'; else if (list.some(e => e.evenement === 'pendu_gagne')) badge = '⛄'; else if (list.some(e => e.evenement === 'pendu_perdu')) badge = '💧'; else if (list.some(e => e.evenement === 'buee')) badge = '🚿';
     if (first){ el.classList.add('open'); el.innerHTML = `${i}<small>${first.d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} ${first.d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</small>${badge ? `<i>${badge}</i>` : ''}`;
       const revus = list.filter(e => e.evenement === 'revu').length; el.title = `Ouverte ${fmtTime(first.d)}${revus ? ` · revue ${revus} fois` : ''}`; }
     else if (i <= t){ el.classList.add('waiting'); el.innerHTML = `${i}<small>à ouvrir</small>`; }
     else { el.classList.add('future'); el.innerHTML = `${i}<small>${i} déc.</small>`; }
     g.appendChild(el);
   }
+  mmRender(ev);
   const f = $('feed'); f.innerHTML = '';
   if (!ev.length){ f.innerHTML = '<li class="empty" style="display:block">Rien pour l’instant. Dès que Léa ouvrira le calendrier, ça apparaîtra ici.</li>'; return; }
   for (const e of ev.slice(0, 60)){
     const [icon, txt] = LABEL[e.evenement] || ['•', e.evenement];
     const li = document.createElement('li');
-    li.innerHTML = `<span>${icon}</span><span>Léa ${txt}${e.jour ? ' <b>' + e.jour + '</b>' : ''}${(['histoire_fin','video_vue','liste','pendu_gagne','pendu_perdu','sudoku','sudoku_debut','constellation','voeu'].includes(e.evenement) || e.evenement.startsWith('quiz_')) ? ')' : ''}${e.detail ? ' · <b>' + e.detail.replace(/[<>&]/g, '') + '</b>' : ''}<br><span class="d">${e.appareil || ''}</span></span><span class="t" title="${fmtTime(e.d)}">${fmtShort(e.d)}<br>${ago(e.d)}</span>`;
+    li.innerHTML = `<span>${icon}</span><span>Léa ${txt}${e.jour ? ' <b>' + e.jour + '</b>' : ''}${(['histoire_fin','video_vue','liste','pendu_gagne','pendu_perdu','sudoku','sudoku_debut','constellation','voeu','moche'].includes(e.evenement) || e.evenement.startsWith('quiz_')) ? ')' : ''}${e.detail ? ' · <b>' + (e.evenement === 'moche' ? mmResume(e.detail) : e.detail.replace(/[<>&]/g, '')) + '</b>' : ''}<br><span class="d">${e.appareil || ''}</span></span><span class="t" title="${fmtTime(e.d)}">${fmtShort(e.d)}<br>${ago(e.d)}</span>`;
     f.appendChild(li);
   }
 }

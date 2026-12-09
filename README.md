@@ -134,6 +134,11 @@ Sur la page de test, la case 9 utilise une **grille d'entraînement** différent
 Un pendu de Noël : Léa devine le mot lettre par lettre (clavier à l'écran ou clavier de l'ordinateur), avec un indice. À chaque erreur, le bonhomme de neige fond un peu (chapeau, écharpe, bras, nez, tête…). Gagné ou perdu, le mot se révèle puis ton message s'écrit sur une carte.
 Réglages dans `CALENDRIER.cases[10]` : `mot` (les accents se devinent avec la lettre simple : E pour É), `indice`, `erreurs` (6 par défaut), `gagne`, `perdu`, `message`. Tu reçois une notification avec le résultat et le nombre d'erreurs.
 
+## Case « notre constellation » (jour 11)
+
+Un vrai ciel de nuit plein écran : Voie lactée, milliers d'étoiles qui scintillent, sapins et petit chalet éclairé à l'horizon, étoiles filantes. Léa relie au doigt 12 étoiles (celle qui scintille avec un cercle est la suivante) : elles dessinent un cœur, qui s'illumine et prend le nom « Cor Leae — le cœur de Léa », puis ton message apparaît. À la fin, une étoile filante passe : si elle la touche, elle fait un vœu (tu es notifié, sans savoir lequel).
+Réglages dans `CALENDRIER.cases[11]` : `titre`, `indice`, `nom`, `sousNom`, `message`, `voeu`, `voeuFait`. Pendant la case, la maison 3D se met en pause et la musique se coupe (les petites notes restent).
+
 ## Suivi des ouvertures
 
 - Sur la vraie page uniquement, chaque visite / ouverture de case / buée essuyée / show est enregistré

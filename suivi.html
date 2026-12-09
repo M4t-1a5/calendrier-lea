@@ -192,6 +192,8 @@ const LABEL = {
   show_stop: ['🛑', 'a arrêté le show de la case'],
   histoire_fin: ['📖', 'a regardé toute votre histoire (case'],
   liste: ['🎁', 'a envoyé sa liste au Père Noël (case'],
+  constellation: ['✨', 'a relié les étoiles de votre constellation (case'],
+  voeu: ['🌠', 'a fait un vœu sur l’étoile filante (case'],
   pendu_gagne: ['⛄', 'a trouvé le mot mystère (case'],
   pendu_perdu: ['💧', 'n’a pas trouvé le mot mystère (case'],
   sudoku_debut: ['⏱️', 'a lancé le chrono du duel de sudoku (case'],
@@ -263,7 +265,7 @@ function render(rows){
     const first = list.find(e => e.evenement === 'ouverture') || list.find(e => e.evenement === 'revu');
     const el = document.createElement('div'); el.className = 'case';
     let badge = '';
-    if (list.some(e => e.evenement === 'quiz_3')) badge = '🏆'; else if (list.some(e => e.evenement.startsWith('quiz_'))) badge = '🧮'; else if (list.some(e => e.evenement === 'histoire_fin')) badge = '📖'; else if (list.some(e => e.evenement === 'show_fin')) badge = '💃'; else if (list.some(e => e.evenement === 'sudoku')) badge = '🧩'; else if (list.some(e => e.evenement === 'pendu_gagne')) badge = '⛄'; else if (list.some(e => e.evenement === 'pendu_perdu')) badge = '💧'; else if (list.some(e => e.evenement === 'buee')) badge = '🚿';
+    if (list.some(e => e.evenement === 'quiz_3')) badge = '🏆'; else if (list.some(e => e.evenement.startsWith('quiz_'))) badge = '🧮'; else if (list.some(e => e.evenement === 'histoire_fin')) badge = '📖'; else if (list.some(e => e.evenement === 'show_fin')) badge = '💃'; else if (list.some(e => e.evenement === 'sudoku')) badge = '🧩'; else if (list.some(e => e.evenement === 'voeu')) badge = '🌠'; else if (list.some(e => e.evenement === 'constellation')) badge = '✨'; else if (list.some(e => e.evenement === 'pendu_gagne')) badge = '⛄'; else if (list.some(e => e.evenement === 'pendu_perdu')) badge = '💧'; else if (list.some(e => e.evenement === 'buee')) badge = '🚿';
     if (first){ el.classList.add('open'); el.innerHTML = `${i}<small>${first.d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} ${first.d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</small>${badge ? `<i>${badge}</i>` : ''}`;
       const revus = list.filter(e => e.evenement === 'revu').length; el.title = `Ouverte ${fmtTime(first.d)}${revus ? ` · revue ${revus} fois` : ''}`; }
     else if (i <= t){ el.classList.add('waiting'); el.innerHTML = `${i}<small>à ouvrir</small>`; }
@@ -275,7 +277,7 @@ function render(rows){
   for (const e of ev.slice(0, 60)){
     const [icon, txt] = LABEL[e.evenement] || ['•', e.evenement];
     const li = document.createElement('li');
-    li.innerHTML = `<span>${icon}</span><span>Léa ${txt}${e.jour ? ' <b>' + e.jour + '</b>' : ''}${(['histoire_fin','video_vue','liste','pendu_gagne','pendu_perdu','sudoku','sudoku_debut'].includes(e.evenement) || e.evenement.startsWith('quiz_')) ? ')' : ''}${e.detail ? ' · <b>' + e.detail.replace(/[<>&]/g, '') + '</b>' : ''}<br><span class="d">${e.appareil || ''}</span></span><span class="t" title="${fmtTime(e.d)}">${fmtShort(e.d)}<br>${ago(e.d)}</span>`;
+    li.innerHTML = `<span>${icon}</span><span>Léa ${txt}${e.jour ? ' <b>' + e.jour + '</b>' : ''}${(['histoire_fin','video_vue','liste','pendu_gagne','pendu_perdu','sudoku','sudoku_debut','constellation','voeu'].includes(e.evenement) || e.evenement.startsWith('quiz_')) ? ')' : ''}${e.detail ? ' · <b>' + e.detail.replace(/[<>&]/g, '') + '</b>' : ''}<br><span class="d">${e.appareil || ''}</span></span><span class="t" title="${fmtTime(e.d)}">${fmtShort(e.d)}<br>${ago(e.d)}</span>`;
     f.appendChild(li);
   }
 }

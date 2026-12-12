@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1b0f14">
+<title>Calendrier de l’Avent</title>
+<style>
+:root{--or:#f2c76e;--creme:#fdf3df;--nuit:#1b0f14;--rouge:#b3343b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(120% 80% at 50% 0%,#3a1d26 0%,#1b0f14 55%,#0e080b 100%);color:var(--creme);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;display:grid;place-items:center;overflow:hidden;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.neige{position:fixed;inset:-10% 0 0;pointer-events:none;background-image:
+  radial-gradient(2px 2px at 10% 20%,#fff9 50%,transparent),radial-gradient(1.5px 1.5px at 30% 60%,#fff8 50%,transparent),
+  radial-gradient(2.5px 2.5px at 55% 30%,#fffb 50%,transparent),radial-gradient(1.5px 1.5px at 75% 75%,#fff7 50%,transparent),
+  radial-gradient(2px 2px at 90% 40%,#fff9 50%,transparent),radial-gradient(1px 1px at 45% 85%,#fff8 50%,transparent);
+  background-size:260px 260px;animation:tombe 14s linear infinite}
+.neige.b{background-size:400px 400px;animation-duration:22s;opacity:.6}
+@keyframes tombe{to{transform:translateY(10%);background-position:40px 260px}}
+@media (prefers-reduced-motion:reduce){.neige{animation:none}}
+.carte{position:relative;width:min(380px,100%);padding:34px 28px 28px;border-radius:24px;text-align:center;
+  background:linear-gradient(180deg,rgba(253,243,223,.10),rgba(253,243,223,.04));border:1px solid rgba(242,199,110,.28);
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.sceau{width:68px;height:68px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#d4545b,#8e2329 70%);box-shadow:0 8px 24px rgba(179,52,59,.45),inset 0 -3px 0 rgba(0,0,0,.2)}
+.sceau svg{width:34px;height:34px}
+h1{margin:0 0 6px;font:italic 700 30px/1.1 "Iowan Old Style","Palatino Linotype",Georgia,serif;color:var(--creme)}
+p.sous{margin:0 0 22px;color:#e9d6b8;opacity:.85;font-size:15px}
+form{display:flex;flex-direction:column;gap:12px}
+.champ{position:relative}
+input{width:100%;padding:14px 48px 14px 16px;border-radius:14px;border:1px solid rgba(242,199,110,.35);background:rgba(10,5,8,.45);
+  color:var(--creme);font-size:17px;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus{border-color:var(--or);box-shadow:0 0 0 3px rgba(242,199,110,.18)}
+input::placeholder{color:#cdb79a;opacity:.6}
+.oeil{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:none;border-radius:10px;background:transparent;color:#e9d6b8;cursor:pointer;display:grid;place-items:center}
+.oeil svg{width:20px;height:20px}
+button.go{padding:14px;border:none;border-radius:14px;background:linear-gradient(180deg,#f5d083,#e2ac4c);color:#3a1712;font-weight:700;font-size:16px;cursor:pointer;
+  box-shadow:0 10px 24px -8px rgba(242,199,110,.55);transition:transform .15s,filter .2s}
+button.go:active{transform:scale(.98)}
+button.go:disabled{filter:grayscale(.4) brightness(.85);cursor:default}
+.msg{min-height:22px;margin-top:4px;font-size:14px;color:#ffb3a8}
+.msg.ok{color:#cfe8c6}
+.carte.secoue{animation:secoue .45s}
+@keyframes secoue{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.pied{margin-top:16px;font-size:12.5px;color:#cdb79a;opacity:.6}
+</style>
+</head>
+<body>
+<div class="neige"></div><div class="neige b"></div>
+<main class="carte" id="carte">
+  <div class="sceau" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 20.5s-7.5-4.6-7.5-10.1A4.4 4.4 0 0112 7.3a4.4 4.4 0 017.5 3.1c0 5.5-7.5 10.1-7.5 10.1z" fill="#fdf3df"/></svg></div>
+  <h1>Calendrier de l’Avent</h1>
+  <p class="sous" id="sous">Ce calendrier est réservé à une seule personne.<br>Entre le mot de passe pour l’ouvrir.</p>
+  <form id="f" autocomplete="on">
+    <input type="text" name="username" value="calendrier" autocomplete="username" hidden>
+    <div class="champ">
+      <input id="mdp" name="password" type="password" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe" required autocapitalize="off" spellcheck="false">
+      <button class="oeil" id="oeil" type="button" aria-label="Afficher le mot de passe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+    </div>
+    <button class="go" id="go" type="submit">Ouvrir</button>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  </form>
+  <div class="pied">Il ne sera demandé qu’une fois sur cet appareil.</div>
+</main>
+<script>
+(() => {
+  const BASE = /github\.io$/i.test(location.hostname) ? '/calendrier-lea/' : '/';
+  const $ = (id) => document.getElementById(id);
+  const msg = (t, ok) => { $('msg').textContent = t || ''; $('msg').classList.toggle('ok', !!ok); };
+  const ub64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const SW = 'serviceWorker' in navigator && window.isSecureContext && window.crypto && crypto.subtle && window.indexedDB;
+
+  function idb(mode, fn) {
+    return new Promise((ok, ko) => {
+      const r = indexedDB.open('calendrier', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('cle');
+      r.onerror = () => ko(r.error);
+      r.onsuccess = () => { const t = r.result.transaction('cle', mode); const q = fn(t.objectStore('cle')); t.oncomplete = () => ok(q && q.result); t.onerror = () => ko(t.error); };
+    });
+  }
+  async function cleValide(raw) {   // la clé ouvre-t-elle bien le sommaire du site ?
+    try {
+      const k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+      const b = await (await fetch(BASE + 'c/m.bin', { cache: 'no-cache' })).arrayBuffer();
+      await crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b, 0, 12) }, k, new Uint8Array(b, 12));
+      return true;
+    } catch (e) { return false; }
+  }
+  async function swPret() {
+    const reg = await navigator.serviceWorker.register(BASE + 'sw.js', { scope: BASE });
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) await new Promise((ok) => { navigator.serviceWorker.addEventListener('controllerchange', ok, { once: true }); setTimeout(ok, 3000); });
+    return reg;
+  }
+  function entrer() {   // le service worker sert maintenant le vrai site à la place de cette page
+    try { sessionStorage.setItem('cal-entree', String(Date.now())); } catch (e) {}
+    location.reload();
+  }
+
+  async function demarrage() {
+    if (!SW) {
+      $('sous').innerHTML = 'Ce navigateur ne peut pas ouvrir le calendrier.<br>Ouvre le lien dans <b>Safari</b> ou <b>Chrome</b> (pas dans une appli de messagerie, ni en navigation privée).';
+      $('f').hidden = true; return;
+    }
+    swPret().catch(() => {});
+    const raw = await idb('readonly', (s) => s.get('k')).catch(() => null);
+    if (!raw) { $('mdp').focus(); return; }
+    if (!(await cleValide(raw))) { await idb('readwrite', (s) => s.delete('k')).catch(() => {}); navigator.serviceWorker.controller?.postMessage('oublie'); $('mdp').focus(); return; }
+    // clé déjà là : on n'aurait pas dû voir cette page, on recharge une fois (première visite, service worker pas encore actif)
+    let dernier = 0; try { dernier = +sessionStorage.getItem('cal-entree') || 0; } catch (e) {}
+    if (Date.now() - dernier > 8000) { msg('Ouverture…', true); await swPret().catch(() => {}); entrer(); }
+    else { msg('Le calendrier n’arrive pas à s’ouvrir. Recharge la page dans un instant.'); }
+  }
+
+  $('oeil').onclick = () => { const i = $('mdp'); i.type = i.type === 'password' ? 'text' : 'password'; i.focus(); };
+  $('f').onsubmit = async (e) => {
+    e.preventDefault(); if (!SW) return;
+    const m = $('mdp').value; if (!m) return;
+    $('go').disabled = true; msg('Vérification…', true);
+    try {
+      const c = await (await fetch(BASE + 'cle.json', { cache: 'no-cache' })).json();
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(m), 'PBKDF2', false, ['deriveKey']);
+      const kek = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: ub64(c.sel), iterations: c.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      let raw = null;
+      for (const w of c.cles) { try { raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64(w.iv) }, kek, ub64(w.ct)); break; } catch (err) {} }
+      if (!raw || !(await cleValide(raw))) {
+        msg('Ce n’est pas le bon mot de passe.'); $('go').disabled = false;
+        const ca = $('carte'); ca.classList.remove('secoue'); void ca.offsetWidth; ca.classList.add('secoue'); $('mdp').select(); return;
+      }
+      await idb('readwrite', (s) => s.put(raw, 'k'));
+      msg('C’est bien toi ♥', true);
+      await swPret();
+      entrer();
+    } catch (err) {
+      msg('Impossible d’ouvrir pour le moment. Vérifie ta connexion et réessaie.'); $('go').disabled = false;
+    }
+  };
+  demarrage();
+})();
+</script>
+</body>
+</html>

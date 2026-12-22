@@ -10,6 +10,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
@@ -110,7 +111,10 @@ export async function ouvre(o){
   const cam = new THREE.PerspectiveCamera(40, 1, .1, 80); const vise = new THREE.Vector3(0, 0, 0), dolly = { z: 0, y: 0, x: 0 };
   const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: MOBILE ? 2 : 4 });
   const comp = new EffectComposer(R, rt), bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .62, .7, .86);
-  comp.addPass(new RenderPass(sc, cam)); comp.addPass(bloom); comp.addPass(new OutputPass());
+  // un pixel invalide (NaN ou infini) serait étalé par le halo en un gros bloc noir : on le neutralise avant
+  const propre = new ShaderPass(new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vU; bool ko(float x){ return (floatBitsToUint(x) & 0x7f800000u) == 0x7f800000u; } float ok(float x){ return ko(x) ? 0. : clamp(x, 0., 40.); } void main(){ vec4 c = texture2D(tDiffuse, vU); gl_FragColor = vec4(ok(c.r), ok(c.g), ok(c.b), 1.); }' }));
+  comp.addPass(new RenderPass(sc, cam)); comp.addPass(propre); comp.addPass(bloom); comp.addPass(new OutputPass());
   // reflets : un petit studio photo de panneaux lumineux
   { const st = new THREE.Scene(); st.background = new THREE.Color('#12060a'); const pan = (c, i, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: 2 })); m.position.set(x, y, z); m.lookAt(0, 0, 0); st.add(m); };
     pan('#fff0d0', 9, 5, 2, 0, 7, 3); pan('#ffd9a0', 7, 1.2, 8, -7, 1, 3); pan('#ffe9cf', 6, 1, 8, 7, 1, 2); pan('#ff6f61', 3, 6, 1.4, 0, -6, 4); pan('#fff', 5, 3, .6, 3, 3, 7); pan('#ffc27a', 4, .6, 5, -3, 0, 8); pan('#7a1830', 1.6, 14, 8, 0, 0, -9);
@@ -125,7 +129,7 @@ export async function ouvre(o){
   const faisceaux = new THREE.Group(); sc.add(faisceaux);
   const fMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uI: { value: .0 }, uC: { value: new THREE.Color('#ffd08a') } },
     vertexShader: 'varying vec2 vU; varying vec3 vN, vV; void main(){ vU = uv; vN = normalize(normalMatrix * normal); vec4 m = modelViewMatrix * vec4(position, 1.); vV = normalize(-m.xyz); gl_Position = projectionMatrix * m; }',
-    fragmentShader: 'uniform float uI; uniform vec3 uC; varying vec2 vU; varying vec3 vN, vV; void main(){ float r = pow(abs(dot(vN, vV)), 2.2); float a = r * pow(vU.y, 1.6) * smoothstep(1., .9, vU.y); gl_FragColor = vec4(uC * a * uI, 1.); }' });
+    fragmentShader: 'uniform float uI; uniform vec3 uC; varying vec2 vU; varying vec3 vN, vV; void main(){ float y = clamp(vU.y, 0., 1.); float r = pow(clamp(abs(dot(vN, vV)), 0., 1.), 2.2); float a = r * pow(y, 1.6) * smoothstep(1., .9, vU.y); gl_FragColor = vec4(uC * a * uI, 1.); }' });
   for (const [x, r] of [[-5, .34], [0, 0], [5, -.34]]){ const c = new THREE.Mesh(new THREE.ConeGeometry(2.5, 18, 48, 1, true), fMat); c.position.set(x * .9, 3.4, -4.5); c.rotation.z = r; c.userData.r = r; faisceaux.add(c); }
   const uR = { uT: { value: 0 }, uO: { value: 0 }, uW: { value: 6 }, uH: { value: 14 }, uL: { value: 1 } };
   const velours = (s) => new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { ...uR, uS: { value: s } },
@@ -134,7 +138,7 @@ export async function ouvre(o){
         float bas = 1. - uv.y; float z = am * sin(ph) + am * .4 * sin(ph * .43 + 2.) + .09 * bas * sin(uT * .8 + f * 7.) + .5 * bas * sin(3.1416 * o) * sin(f * 9. + uO * 7.);
         float dz = (am * 46. * cos(ph) + am * .4 * 19.8 * cos(ph * .43 + 2.)) / (uW * k); vN = normalize(vec3(-dz * uS, .05, 1.)); vec3 p = vec3(uS * x, (uv.y - .5) * uH + .1 * abs(sin(ph * .5)) * bas, z); vec4 w = modelMatrix * vec4(p, 1.); vP = w.xyz; vU = uv; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `uniform float uL; varying vec3 vP, vN; varying vec2 vU; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); }
-      void main(){ vec3 N = normalize(vN); if (!gl_FrontFacing) N.x = N.x; vec3 V = normalize(cameraPosition - vP), L = normalize(vec3(0., 7., 11.) - vP); float d = max(dot(N, L), 0.), rim = pow(1. - max(dot(N, V), 0.), 2.4);
+      void main(){ vec3 N = normalize(vN); if (!gl_FrontFacing) N.x = N.x; vec3 V = normalize(cameraPosition - vP), L = normalize(vec3(0., 7., 11.) - vP); float d = max(dot(N, L), 0.), rim = pow(clamp(1. - dot(N, V), 0., 1.), 2.4);
         float s = exp(-dot(vP.xy * vec2(.75, .5), vP.xy * vec2(.75, .5)) * .055); vec3 c = vec3(.42, .008, .035) * (d * d * 1.25 + .05) + vec3(.95, .10, .14) * rim * .30; c *= .9 + .2 * h(floor(gl_FragCoord.xy * .7));
         float or = (1. - smoothstep(.040, .046, vU.y)) + step(vU.x, .006); vec3 g = vec3(1., .62, .2) * (d * 1.1 + .1) * (.75 + .5 * abs(sin(vU.x * 900.))); c = mix(c, g, clamp(or, 0., 1.)); gl_FragColor = vec4(c * (.16 + 1.5 * s) * uL, 1.); }` });
   const rideau = new THREE.Group(); for (const s of [-1, 1]){ const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 260, 24), velours(s)); m.frustumCulled = false; rideau.add(m); } rideau.position.z = 2.6; sc.add(rideau);
@@ -154,7 +158,7 @@ export async function ouvre(o){
   for (const a of [.32, Math.PI - .32, -.95, Math.PI + .95]){ const k = M(bPetite, SATIN, noeud); k.rotation.y = a; } { const kn = M(new THREE.SphereGeometry(.17, 24, 16), SATIN, noeud, 0, .15); kn.scale.set(1.15, .85, 1.1); }
 
   couv.position.y = 1.52; const lueur = new THREE.Mesh(new THREE.BoxGeometry(2.36, .16, 2.36), new THREE.MeshBasicMaterial({ color: new THREE.Color(0, 0, 0), toneMapped: false })); lueur.position.y = 1.6; boite.add(lueur);
-  const jet = new THREE.Mesh(new THREE.CylinderGeometry(2.4, .9, 9, 48, 1, true), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: 2, uniforms: { uI: { value: 0 } }, vertexShader: fMat.vertexShader, fragmentShader: 'uniform float uI; varying vec2 vU; varying vec3 vN, vV; void main(){ float a = pow(abs(dot(vN, vV)), 1.6) * pow(1. - vU.y, 1.7); gl_FragColor = vec4(vec3(1., .72, .3) * a * uI, 1.); }' })); jet.position.y = 6.1; boite.add(jet);
+  const jet = new THREE.Mesh(new THREE.CylinderGeometry(2.4, .9, 9, 48, 1, true), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: 2, uniforms: { uI: { value: 0 } }, vertexShader: fMat.vertexShader, fragmentShader: 'uniform float uI; varying vec2 vU; varying vec3 vN, vV; void main(){ float a = pow(clamp(abs(dot(vN, vV)), 0., 1.), 1.6) * pow(clamp(1. - vU.y, 0., 1.), 1.7); gl_FragColor = vec4(vec3(1., .72, .3) * a * uI, 1.); }' })); jet.position.y = 6.1; boite.add(jet);
   const onde = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 96), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 2, 1), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); sc.add(onde);
 
   /* ---------------- Le ticket d'or ---------------- */
@@ -327,8 +331,8 @@ export async function ouvre(o){
     for (let i = 0; i < K; i++){ const a = Math.random() * 6.283, z = Math.random() * 2 - 1, r = 2 + 5.5 * Math.cbrt(Math.random()), s = Math.sqrt(1 - z * z); aB[i * 3] = Math.cos(a) * s * r; aB[i * 3 + 1] = o0.y + 1.6 + z * r * .9; aB[i * 3 + 2] = Math.sin(a) * s * r * .7; aA[i * 3] = Math.cos(a) * .3; aA[i * 3 + 1] = o0.y; aA[i * 3 + 2] = Math.sin(a) * .3; const q = teinte(); for (let k = 0; k < 3; k++) cA[i * 3 + k] = cB[i * 3 + k] = q[k] * 1.1; }
     [bA, bB, dA, dB].forEach(b => { b.needsUpdate = true; }); uP.uSu.value = 0; uP.uAA.value = uP.uAB.value = 0; uP.uTour.value = .4; uP.uP.value = 0; gsap.to(uP.uP, { value: 1, duration: D(1.7), ease: 'power3.out' }); plus(() => forme(NEIGE, { dur: 3.4, son: false }), D(1.7) * 1000);
     gsap.fromTo(jet.material.uniforms.uI, { value: 2.2 }, { value: .75, duration: D(2.5) }); lueur.material.color.setRGB(9, 5.6, 1.9);
-    tic.visible = true; tic.scale.setScalar(.15); tic.position.set(0, vue.sol + 1.4, 0); pivot.rotation.set(0, 0, 0); tourne.y = 0; const yT = vue.port ? vue.H * .0 : -.28;
-    gsap.to(tic.position, { y: yT, z: .6, duration: D(2.8), delay: .25, ease: 'power3.out' }); gsap.to(tic.scale, { x: vue.tE, y: vue.tE, z: vue.tE, duration: D(2.6), delay: .25, ease: 'power3.out' }); gsap.fromTo(tourne, { y: -Math.PI * 6 }, { y: 0, duration: D(3.2), delay: .2, ease: 'power3.out' });
+    tic.visible = true; tic.scale.setScalar(.15); tic.position.set(0, vue.sol + 1.4, 0); el.classList.toggle('cote', !vue.port); pivot.rotation.set(0, 0, 0); tourne.y = 0; const yT = 0;
+    gsap.to(tic.position, { x: vue.port ? 0 : -2.3, y: yT, z: .6, duration: D(2.8), delay: .25, ease: 'power3.out' }); gsap.to(tic.scale, { x: vue.tE, y: vue.tE, z: vue.tE, duration: D(2.6), delay: .25, ease: 'power3.out' }); gsap.fromTo(tourne, { y: -Math.PI * 6 }, { y: 0, duration: D(3.2), delay: .2, ease: 'power3.out' });
     descend(D(2.4)); gsap.to(boite.position, { y: vue.sol - 7, duration: D(1.6), delay: D(2.2), ease: 'power2.in', onComplete: () => { boite.visible = false; boite.userData.parti = true; } }); gsap.to(jet.material.uniforms.uI, { value: 0, duration: D(1.2), delay: D(2.4) }); plus(grattage, D(3.3) * 1000);
   }
   /* ---------------- 3. Gratter ---------------- */
@@ -349,7 +353,7 @@ export async function ouvre(o){
   }
   /* ---------------- 4. Le film de paillettes ---------------- */
   async function film(){
-    etat = 'film'; boutons(); titre(''); gsap.to(tic.position, { y: vue.H * .9, z: -5, duration: D(1.3), ease: 'power2.in' }); gsap.to(tourne, { y: Math.PI * 2.5, duration: D(1.3), ease: 'power2.in', onComplete: () => { tic.visible = false; tourne.y = 0; } }); gsap.to(spot, { intensity: 90, duration: 1.5 }); gsap.to(fMat.uniforms.uI, { value: .13, duration: 1.5 });
+    etat = 'film'; el.classList.remove('cote'); boutons(); titre(''); gsap.to(tic.position, { y: vue.H * .9, z: -5, duration: D(1.3), ease: 'power2.in' }); gsap.to(tourne, { y: Math.PI * 2.5, duration: D(1.3), ease: 'power2.in', onComplete: () => { tic.visible = false; tourne.y = 0; } }); gsap.to(spot, { intensity: 90, duration: 1.5 }); gsap.to(fMat.uniforms.uI, { value: .13, duration: 1.5 });
     await photoOk; if (!vivant) return; const c = V3(0, vue.H * (vue.pet ? .115 : vue.port ? .045 : .13), 0), hM = vue.H * (vue.pet ? .42 : .5), L = Math.min(vue.W * .9, vue.port ? 9 : 7.2), pas = (f, ms) => new Promise(k => plus(() => { f(); k(); }, ms)), T = REDUCED ? 1500 : 4300;
     await pas(() => { if (photo) { const hP = Math.min(hM, L * cfg.photo.cadre[3] / cfg.photo.cadre[2]), u = tirage.material.uniforms.uK; forme(fPhoto(hP, c), { dur: 2.4, tw: .3, tour: 1.3 }); tirage.position.copy(c); tirage.position.z -= .06; tirage.scale.set(hP * cfg.photo.cadre[2] / cfg.photo.cadre[3], hP, 1); tirage.visible = true; u.value = 0;
       gsap.to(uP.uG, { value: .3, duration: D(1.6), delay: D(2) }); gsap.to(u, { value: 1, duration: D(2), delay: D(1.7), ease: 'sine.inOut' }); } else forme(fDessin('coeur', 4, c), { dur: 2 }); titre(cfg.t.film[0], '', 'bas'); gsap.fromTo(dolly, { z: 1.1 }, { z: -.6, duration: D(5.6), ease: 'sine.inOut' }); }, 900);
@@ -412,7 +416,7 @@ export async function ouvre(o){
   const lache = (e) => { serre(false); grat.on = false; grat.px = -1; grat.son?.g.gain.setTargetAtTime(0, S.ctx.currentTime, .05); const g = car.drag; if (g){ car.drag = null; if (g.d < 8){ vise2(e); const h = ray.intersectObjects(car.l.map(c => c.g), true)[0]; if (h){ const i = car.l.findIndex(c => c.g === h.object.parent); if (i >= 0) choisi(i); } } else { const v = (g.x - e.clientX) / Math.max(60, performance.now() - g.t); choisi(Math.round(car.x + clamp(v * .45, -.9, .9))); } } };
   ec(cv, 'pointerup', lache); ec(cv, 'pointercancel', lache); ec(cv, 'contextmenu', (e) => e.preventDefault());
   ec(window, 'keydown', (e) => { if (e.target === ui.mot) return; if (car.on && e.key === 'ArrowRight') choisi(car.i + 1); else if (car.on && e.key === 'ArrowLeft') choisi(car.i - 1); });
-  ec(window, 'resize', () => { const p = vue.port; taille(); if (['gratte', 'revele'].includes(etat)) tic.scale.setScalar(vue.tE); if (etat === 'final') ticketFin(); if (car.on && p !== vue.port) choisi(car.i, true); });
+  ec(window, 'resize', () => { const p = vue.port; taille(); if (['gratte', 'revele'].includes(etat)){ tic.scale.setScalar(vue.tE); tic.position.x = vue.port ? 0 : -2.3; el.classList.toggle('cote', !vue.port); } if (etat === 'final') ticketFin(); if (car.on && p !== vue.port) choisi(car.i, true); });
   ec(document, 'visibilitychange', () => { if (document.hidden) S.bed?.pause(); else if (vivant) S.bed?.play().catch(() => {}); });
 
   /* ---------------- Boucle ---------------- */
@@ -430,5 +434,5 @@ export async function ouvre(o){
     setTimeout(() => { cancelAnimationFrame(raf); [uP.uP, uP.uTw, uP.uG, tirage.material.uniforms.uK, uR.uO, uR.uL, dolly, spot, feu, tic.position, tic.scale, tourne, car, boite.position, couv.position, couv.rotation, sceau.position, sceau.scale, sceau.rotation, onde.scale, onde.material, fMat.uniforms.uI, jet.material.uniforms.uI].forEach(k => gsap.killTweensOf(k)); sc.traverse(k => { k.geometry?.dispose(); [k.material].flat().forEach(m2 => { if (m2){ for (const v of Object.values(m2)) v?.isTexture && v.dispose(); m2.dispose(); } }); }); tirage.material.uniforms.uM.value?.dispose(); sc.environment?.dispose(); rt.dispose(); comp.dispose?.(); R.dispose(); R.forceContextLoss(); }, 950);
   }
   taille(); S.recap = !!(reponse.jour || reponse.libre); if (S.recap){ boite.visible = false; boite.userData.parti = true; sol.userData.bas = 4; sol.position.y = vue.sol - 4; spot.intensity = 170; } R.compile(sc, cam); rideauDebut(); rendu();
-  return { ferme, dbg: { tirage, nu(){ boite.visible = false; boite.userData.parti = true; descend(.1); spot.intensity = 150; }, get etat(){ return etat; }, tient, explose, revele, film, etape, recap, scelle, reponse, choisi, car, uP, uR, R, vue, plus, forme, minut, tic, S } };
+  return { ferme, dbg: { sc, comp, propre, THREE, tirage, nu(){ boite.visible = false; boite.userData.parti = true; descend(.1); spot.intensity = 150; }, get etat(){ return etat; }, tient, explose, revele, film, etape, recap, scelle, reponse, choisi, car, uP, uR, R, vue, plus, forme, minut, tic, S } };
 }

@@ -82,7 +82,7 @@ function espace(x, t, cx, y, font, ls){ x.font = font; x.textAlign = 'left'; con
 
 export async function ouvre(o){
   const { gsap, el, REDUCED, MOBILE, TEST, cfg, lire, ecrire, envoyer, track, onFerme, qualite } = o;
-  const q = (s) => el.querySelector(s), ui = { h: q('.f24-h'), p: q('.f24-p'), b: q('.f24-go'), b2: q('.f24-alt'), pre: q('.f24-pre'), sui: q('.f24-sui'), mot: q('.f24-mot'), etat: q('.f24-etat'), flash: q('.f24-flash'), bas: q('.f24-bas'), pas: q('.f24-pas') };
+  const q = (s) => el.querySelector(s), ui = { h: q('.f24-h'), p: q('.f24-p'), b: q('.f24-go'), b2: q('.f24-alt'), pre: q('.f24-pre'), sui: q('.f24-sui'), etat: q('.f24-etat'), flash: q('.f24-flash'), bas: q('.f24-bas'), pas: q('.f24-pas') };
   const cv = q('canvas');
   await Promise.all([`700 60px ${DISP}`, `italic 700 60px ${DISP}`, `italic 600 60px ${DISP}`, '800 30px Inter'].map(f => document.fonts.load(f, 'Léa 24 é').catch(() => {})));
 
@@ -369,19 +369,19 @@ export async function ouvre(o){
   };
   async function etape(n){
     if (etat === 'passe') return; etat = 'passe'; boutons(); titre(''); if (car.l.length) await manegeFerme(); if (tic.visible) gsap.to(tic.position, { y: -vue.H, duration: D(.8), ease: 'power2.in', onComplete: () => { tic.visible = false; } }); if (!vivant) return;
-    const E = ETAPES[n]; etat = 'choix'; ui.mot.hidden = true; ui.pas.hidden = false; ui.pas.textContent = `${E.nb} sur 3`; gsap.to(spot, { intensity: 210, duration: 1.2 }); titre(E.t[0], E.t[1]); const l = E.l(), i0 = Math.max(0, l.findIndex(k => k.id === reponse[n]));
+    const E = ETAPES[n]; etat = 'choix'; ui.pas.hidden = false; ui.pas.textContent = `${E.nb} sur 3`; gsap.to(spot, { intensity: 210, duration: 1.2 }); titre(E.t[0], E.t[1]); const l = E.l(), i0 = Math.max(0, l.findIndex(k => k.id === reponse[n]));
     manegeOuvre(l, reponse[n] ? i0 : Math.min(E.depart ?? (n === 'jour' ? 2 : 0), l.length - 1), (k) => boutons(E.b(k), () => { reponse[n] = k.id; delete reponse.libre; joue('paillettes', .8); const p = V3(); car.l[car.i].g.getWorldPosition(p); lance(90, p, 3.4, 4, ORS, 1.5, 2.6); if (E.suite === 'recap') recap(); else etape(E.suite); }, E.avant ? 'Revenir' : 'Plutôt une autre semaine', E.avant ? () => etape(E.avant) : autre));
   }
   let Tc = null; function imprime(){ const T = dessineTicket(reponse); if (Tc){ Tc.map.dispose(); Tc.orm.dispose(); } Tc = T; matT.map = T.map; matT.roughnessMap = matT.metalnessMap = T.orm; matT.needsUpdate = true; pelli.visible = false; }
   function ticketArrive(y, e){ tic.visible = true; tic.position.set(0, -vue.H, .4); tic.scale.setScalar(vue.tE * e); gsap.to(tic.position, { x: vue.port ? 0 : -2.4 * (etat === 'recap' ? 1 : 0), y, duration: D(1.9), ease: 'power3.out' }); gsap.fromTo(tourne, { y: -Math.PI * 4 }, { y: 0, duration: D(2.1), ease: 'power3.out' }); }
   async function recap(){
     if (etat === 'passe') return; etat = 'passe'; boutons(); titre(''); ui.pas.hidden = true; if (car.l.length) await manegeFerme(); if (!vivant) return; imprime(); sceau.visible = false; etat = 'recap'; gsap.to(spot, { intensity: 150, duration: 1 }); forme(NEIGE, { dur: 2, son: false }); ticketArrive(vue.pet ? vue.H * .075 : vue.port ? vue.H * .045 : -.1, vue.pet ? .74 : vue.port ? .86 : .95);
-    titre(cfg.t.recap[0], cfg.t.recap[1]); ui.mot.hidden = false; ui.mot.value = reponse.mot || ''; el.classList.toggle('cote', !vue.port); boutons('Sceller mon invitation', scelle, 'Modifier', () => { el.classList.remove('cote'); etape('jour'); });
+    titre(cfg.t.recap[0], cfg.t.recap[1]); el.classList.toggle('cote', !vue.port); boutons('Sceller mon invitation', scelle, 'Modifier', () => { el.classList.remove('cote'); etape('jour'); });
   }
-  async function autre(){ if (etat === 'passe') return; etat = 'passe'; boutons(); titre(''); ui.pas.hidden = true; if (car.l.length) await manegeFerme(); if (!vivant) return; ['jour', 'soiree', 'nuit'].forEach(k => delete reponse[k]); reponse.libre = true; imprime(); sceau.visible = false; etat = 'recap'; gsap.to(spot, { intensity: 150, duration: 1 }); forme(NEIGE, { dur: 2, son: false }); ticketArrive(vue.pet ? vue.H * .075 : vue.port ? vue.H * .045 : -.1, vue.pet ? .74 : vue.port ? .86 : .95); titre(cfg.t.autre[0], cfg.t.autre[1]); ui.mot.hidden = false; ui.mot.value = reponse.mot || ''; el.classList.toggle('cote', !vue.port); boutons('Garder mon ticket', scelle, 'Finalement, je choisis', () => { el.classList.remove('cote'); etape('jour'); }); }
+  async function autre(){ if (etat === 'passe') return; etat = 'passe'; boutons(); titre(''); ui.pas.hidden = true; if (car.l.length) await manegeFerme(); if (!vivant) return; ['jour', 'soiree', 'nuit'].forEach(k => delete reponse[k]); reponse.libre = true; imprime(); sceau.visible = false; etat = 'recap'; gsap.to(spot, { intensity: 150, duration: 1 }); forme(NEIGE, { dur: 2, son: false }); ticketArrive(vue.pet ? vue.H * .075 : vue.port ? vue.H * .045 : -.1, vue.pet ? .74 : vue.port ? .86 : .95); titre(cfg.t.autre[0], cfg.t.autre[1]); el.classList.toggle('cote', !vue.port); boutons('Garder mon ticket', scelle, 'Finalement, je choisis', () => { el.classList.remove('cote'); etape('jour'); }); }
   /* ---------------- 6. Le sceau et le final ---------------- */
   function scelle(){
-    etat = 'scelle'; reponse.mot = ui.mot.value.trim().slice(0, 160); ui.mot.blur(); ui.mot.hidden = true; el.classList.remove('cote'); boutons(); titre(''); reponse.quand = Date.now(); ecrire({ ...reponse }); const envoi = envoyer({ ...reponse });
+    etat = 'scelle'; delete reponse.mot; el.classList.remove('cote'); boutons(); titre(''); reponse.quand = Date.now(); ecrire({ ...reponse }); const envoi = envoyer({ ...reponse });
     gsap.to(tic.position, { x: 0, y: vue.port ? vue.H * .02 : -.35, z: 1, duration: D(.9), ease: 'power2.inOut' }); sceau.visible = true; const f = { k: 0 }; sceau.scale.setScalar(3.4); sceau.position.z = 5; sceau.rotation.z = -.9;
     gsap.timeline().to(sceau.position, { z: .05, duration: D(.55), delay: D(.75), ease: 'power4.in' }).to(sceau.scale, { x: 1, y: 1, z: 1, duration: D(.55), ease: 'power4.in' }, '<').to(sceau.rotation, { z: -.18, duration: D(.55), ease: 'power4.in' }, '<').add(() => {
       if (!vivant) return; joue('sceau', 1); navigator.vibrate?.(80); secousse.a = REDUCED ? 0 : .2; const p = V3(); sceau.getWorldPosition(p); lance(130, p, 4.4, 4, ORS, .4, 2.6); onde.position.copy(p); gsap.fromTo(onde.scale, { x: .2, y: .2 }, { x: 4, y: 4, duration: .9, ease: 'power3.out' }); gsap.fromTo(onde.material, { opacity: .8 }, { opacity: 0, duration: .9 });
@@ -390,7 +390,7 @@ export async function ouvre(o){
   }
   function dernier(envoi){
     const d = reponse.jour && dateDe(reponse.jour); titre(d ? `${cfg.t.fin[0]} ${d.nom}` : cfg.t.finAutre[0], '', 'fin'); ui.p.textContent = d ? cfg.t.fin[1] : cfg.t.finAutre[1]; ui.p.classList.add('on');
-    boutons('Refermer la case', () => ferme(), 'Garder mon ticket en photo', partage); ui.etat.hidden = false; ui.etat.className = 'f24-etat'; ui.etat.textContent = envoi ? 'J’envoie ta réponse…' : ''; q('.f24-chg').hidden = false;
+    boutons(o.neuve?.() ? 'Regarde la maison' : 'Refermer la case', () => ferme(), 'Garder mon ticket en photo', partage); ui.etat.hidden = false; ui.etat.className = 'f24-etat'; ui.etat.textContent = envoi ? 'J’envoie ta réponse…' : ''; q('.f24-chg').hidden = false;
     envoi?.then(r => { if (!vivant) return; ui.etat.textContent = r === 'ok' ? 'Ta réponse est bien partie ✓' : r === 'test' ? 'Mode test : rien n’a été envoyé.' : 'Pas de réseau pour l’instant : ta réponse partira toute seule à ta prochaine visite. Envoie-moi aussi ton ticket en photo.'; ui.etat.classList.toggle('ko', r === 'attente'); });
   }
   function final(envoi){
@@ -415,7 +415,7 @@ export async function ouvre(o){
   ec(cv, 'pointermove', (e) => { pointe.cx = e.clientX / vue.w * 2 - 1; pointe.cy = e.clientY / vue.h * 2 - 1; if (grat.on && etat === 'gratte'){ for (const c of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) if (etat === 'gratte') gratte(c); } if (car.drag){ const g = car.drag, dx = e.clientX - g.x; g.d = Math.max(g.d, Math.abs(dx)); const n = clamp(g.x0 - dx / Math.min(vue.w * .42, 230), -.35, car.l.length - .65); car.v = 0; car.x = n; } });
   const lache = (e) => { serre(false); grat.on = false; grat.px = -1; grat.son?.g.gain.setTargetAtTime(0, S.ctx.currentTime, .05); const g = car.drag; if (g){ car.drag = null; if (g.d < 8){ vise2(e); const h = ray.intersectObjects(car.l.map(c => c.g), true)[0]; if (h){ const i = car.l.findIndex(c => c.g === h.object.parent); if (i >= 0) choisi(i); } } else { const v = (g.x - e.clientX) / Math.max(60, performance.now() - g.t); choisi(Math.round(car.x + clamp(v * .45, -.9, .9))); } } };
   ec(cv, 'pointerup', lache); ec(cv, 'pointercancel', lache); ec(cv, 'contextmenu', (e) => e.preventDefault());
-  ec(window, 'keydown', (e) => { if (e.target === ui.mot) return; if (car.on && e.key === 'ArrowRight') choisi(car.i + 1); else if (car.on && e.key === 'ArrowLeft') choisi(car.i - 1); });
+  ec(window, 'keydown', (e) => { if (car.on && e.key === 'ArrowRight') choisi(car.i + 1); else if (car.on && e.key === 'ArrowLeft') choisi(car.i - 1); });
   ec(window, 'resize', () => { const p = vue.port; taille(); if (['gratte', 'revele'].includes(etat)){ tic.scale.setScalar(vue.tE); tic.position.x = vue.port ? 0 : -2.3; el.classList.toggle('cote', !vue.port); } if (etat === 'final') ticketFin(); if (car.on && p !== vue.port) choisi(car.i, true); });
   ec(document, 'visibilitychange', () => { if (document.hidden) S.bed?.pause(); else if (vivant) S.bed?.play().catch(() => {}); });
 
